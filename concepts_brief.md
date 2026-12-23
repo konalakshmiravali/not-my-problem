@@ -135,12 +135,15 @@ Do not cut the closure check or the account mismatch run.
 - Three separate sites, fictional companies and US rules.
 - The failure run uses a payment recorded under a different account number.
 
-**Open, in the order to settle them**
+**Why the collector does not simply ask the gym (accepted)**
 
-1. Why does the collector need this agent instead of asking the gym itself? *Proposal:* the collector trusts its file until someone disputes it, and asking the seller is a slow manual request. The customer knows there is an error, has a relationship with both companies and can ask for her own record. The weak point is that the sale already gives the collector a contact at the gym.
-2. How does the customer prove the gym account is hers?
-3. Is the dispute recorded with the collector before or after the gym is asked?
-4. Where are the sites hosted, and who pays for the model?
+It could, but it has no reason to until someone says the file is wrong, and the customer is the one who knows. She has dealt with both companies and can ask the gym for her own payment record. Her agent turns "I already paid" into proof the collector can check immediately. The weak point: the sale already gives the collector a contact at the gym, and speed depends on the gym offering this service.
+
+**Open, with proposals**
+
+1. How does the customer prove the gym account is hers? *Proposal:* in the gym's own window, she enters her membership number and a one-time code sent to the email address the gym has on file. The demo shows a made-up code on screen. The gym then releases the signed statement for that account only.
+2. Is the dispute recorded with the collector before or after the gym is asked? *Proposal:* ask the gym first. If the gym does not answer, send the bank record, labelled unconfirmed. This keeps the demo short and does not rely on the unverified pause rule.
+3. Where are the sites hosted, and who pays for the model? *Proposal:* Cloudflare, with a database for the collector's cases, to be confirmed by the first build step. Visitors use their own model key, and a labelled guided run works without one.
 
 **Proposed first build step.** Before any design work, test the riskiest path with bare pages on real hosts: the gym signs a statement, the collector checks it and closes the account, and a separate read shows it closed. Then run the official check. If this fails, reduce the scope before building screens.
 
