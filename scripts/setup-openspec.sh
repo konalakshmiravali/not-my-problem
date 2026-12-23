@@ -9,7 +9,7 @@ if ! command -v openspec >/dev/null 2>&1; then
 fi
 
 # Non-interactive init for Claude Code only; skips prompts
-if [ ! -d "openspec" ]; then
+if [ ! -d ".claude/skills" ]; then
   openspec init --tools claude
 fi
 
