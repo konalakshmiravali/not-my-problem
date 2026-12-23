@@ -20,7 +20,7 @@ const NEXT = {
   4: "",
 };
 
-let record = null; // the collector's record, as last read
+let record = null; // the case, as the collector returned it when the page loaded
 let situation = DEFAULT_SITUATION;
 let assistant = null;
 let guidedStatement = null;
@@ -65,10 +65,9 @@ function drawCase() {
 async function readStatus() {
   try {
     const fresh = await readCase(record.case_number);
-    if (!fresh) throw new Error("The collector has no such case.");
-    record = fresh;
+    if (fresh?.case_number !== record.case_number) throw new Error("This is not the case's record.");
     drawStatus(fresh.status);
-    return fresh.status;
+    return describeStatus(fresh.status).confirmed ? fresh.status : null;
   } catch {
     drawStatus(null);
     return null;

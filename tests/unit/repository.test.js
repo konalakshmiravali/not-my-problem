@@ -3,7 +3,7 @@ import { execFile } from "node:child_process";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { COLLECTOR_RECORDS } from "@not-my-problem/demo-cases/collector-records.js";
 import { GYM_RECORDS } from "@not-my-problem/demo-cases/gym-records.js";
 import { SITUATIONS } from "@not-my-problem/demo-cases/situations.js";
@@ -24,6 +24,20 @@ describe("vendored runtime", () => {
     expect(found.sort()).toEqual([...listed.keys()].sort());
     for (const [name, sum] of listed) {
       expect(createHash("sha256").update(await readFile(path.join(VENDOR, name))).digest("hex"), name).toBe(sum);
+    }
+  });
+});
+
+describe("visitor's saved key", () => {
+  it("is copied to a cookie only on this computer, never on a hosted site", async () => {
+    const { canUseByokCookie } = await import("../../vendor/agentic-web/skills/agentify-website/runtime/byok.js");
+    try {
+      vi.stubGlobal("location", new URL("http://127.0.0.1:8801/"));
+      expect(canUseByokCookie()).toBe(true);
+      vi.stubGlobal("location", new URL("https://nmp-case.someone.workers.dev/"));
+      expect(canUseByokCookie()).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
     }
   });
 });

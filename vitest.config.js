@@ -1,5 +1,24 @@
 import { defineConfig } from "vitest/config";
 import { cloudflareTest } from "@cloudflare/vitest-plugin";
+import { COLLECTOR, GYM } from "./packages/demo-cases/src/companies.js";
+import { createKeyPair } from "./scripts/lib/keys.js";
+
+// A new key for each run. It is never saved.
+const keys = await createKeyPair("workers-test");
+const companies = {
+  main: "./sites/collector/src/worker.js",
+  miniflare: {
+    compatibilityDate: "2026-12-01",
+    durableObjects: { CASES: { className: "CaseRecord", useSQLite: true } },
+    bindings: {
+      COLLECTOR_ID: COLLECTOR.id,
+      TRUSTED_ISSUERS: { [GYM.id]: { [keys.keyName]: keys.publicKey } },
+      GYM_KEY_NAME: keys.keyName,
+      GYM_PUBLIC_KEY: keys.publicKey,
+      GYM_SIGNING_KEY: JSON.stringify(keys.privateKey),
+    },
+  },
+};
 
 const workers = (name, options, include) => ({
   plugins: [cloudflareTest(options)],
@@ -10,7 +29,7 @@ export default defineConfig({
   test: {
     projects: [
       { test: { name: "unit", include: ["tests/unit/**/*.test.js", "tests/shared/**/*.test.js"], environment: "node", testTimeout: 60_000 } },
-      workers("workers", { miniflare: { compatibilityDate: "2026-12-01" } }, ["tests/shared/**/*.test.js"]),
+      workers("workers", companies, ["tests/shared/**/*.test.js", "tests/workers/**/*.test.js"]),
       {
         test: {
           name: "browser",
