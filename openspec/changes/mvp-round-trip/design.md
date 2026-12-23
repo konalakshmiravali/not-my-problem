@@ -47,6 +47,9 @@ packages/demo-cases/          made-up situations, split into gym and collector r
 sites/case/                   customer case site
 sites/gym/
 sites/collector/
+sites/shared/                 window, styles and small server helpers
+scripts/                      build, dev, deploy, official check, go/no-go
+tests/                        unit, Workers and browser tests
 vendor/agentic-web/           pinned runtime, build script, licence
 ```
 
@@ -92,7 +95,7 @@ The collector's configuration maps each trusted issuer to its public keys. The g
 
 *Alternative:* fetch the key from the original creditor's website during a check. More realistic, since this collector never dealt with the gym, but it adds a network failure to the critical path. It can be added later without changing the format.
 
-`npm run keys` creates the key pair once, in a git-ignored file. The build puts the public half in the collector's configuration, and the deploy script stores the private half as the gym's Worker secret. Local, test and hosted keys are separate.
+`npm run keys` creates the key pair once, in a git-ignored file. The build puts the public half in the collector's configuration, and the deploy script stores the private half as the gym's Worker secret. Local, test and hosted keys are separate. Each local run also gets its own Wrangler registry folder. Without that, two runs on one computer can bind one's case site to the other's collector, which happened during the build.
 
 ### 4. One Durable Object per case at the collector
 
@@ -177,7 +180,7 @@ The buttons send these exact messages, which the mock also uses to recognise a s
 3. "Send my signed statement to the collector."
 4. "What does the collector's record say now?"
 
-All buttons are disabled on press and enabled again when the runtime's Send button leaves its busy state. After step 2, code checks whether a new statement arrived and, if not, says so. Step 3 checks for a held statement before sending any message. The page also reads the status once on load, so a reload shows the true status.
+All buttons are disabled on press and enabled again when the runtime's Send button leaves its busy state. They sit with the status in a bar that stays in view, and a press scrolls to the chat, because the runtime asks for permission there. After step 2, code checks whether a new statement arrived and, if not, says so. For steps 1 and 3 it checks the runtime's trace for a successful company action. Step 3 checks for a held statement before sending any message. The page also reads the status once on load, so a reload shows the true status.
 
 ### 8. The case site's server relays case creation, requirements and status
 
@@ -195,9 +198,11 @@ For this change the manifest sets `mock: true`, with `base_url` at the case site
 
 The proxy accepts the OpenAI chat format and runs `checkRequest`, `checkDailyLimit`, `checkSpendCap`, then `answer`. Any refusal or error stops there. In this change the two limit checks use a replaceable in-memory counter, which is enough to test the hooks but not to protect real money. The paid change must replace it with a durable counter and also set a cap at the provider.
 
+The gym's result gives the model the payment finding, amount and date, so the agent can answer "when did it clear?". The signed statement itself stays private.
+
 `answer` is a rule-based stand-in: it calls the tool each agent needs, then writes fixed text. It also drives the end-to-end tests.
 
-Starting limits: 200 KB per request, only the model named in the network files, 500 answers a day, and a spending cap of 0 with each mock answer costing 0.
+Starting limits: 200 KB per request, only the model named in the network files, 5,000 answers a day, and a spending cap of 0 with each mock answer costing 0. One full run uses about 21 answers, because every agent in the chain makes its own model calls. The paid change must set a new daily limit with that in mind.
 
 *Alternative:* mark the proxy `publisher_funded` now. Rejected because the page would say the site pays for a real model when a script is answering.
 

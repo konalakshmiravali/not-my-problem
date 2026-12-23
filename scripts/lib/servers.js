@@ -6,15 +6,18 @@ import { distDir } from "./build.js";
 import { ROOT, SITES } from "./settings.js";
 
 const WRANGLER = path.join(ROOT, "node_modules/wrangler/bin/wrangler.js");
-export const wranglerEnv = { ...process.env, WRANGLER_SEND_METRICS: "false" };
+export const wranglerEnv = { ...process.env, WRANGLER_SEND_METRICS: "false", WRANGLER_HIDE_BANNER: "true" };
 
 export async function startServers(target) {
   await assertPortsFree(target);
-  const children = SITES.map((site, index) => {
+  // Wrangler finds service bindings by Worker name in a shared folder. Each run needs its
+  // own, or its case site can reach the collector of another run on this computer.
+  const registry = path.join(ROOT, "dist", target.name, "registry");
+  const children = SITES.map((site) => {
     const dir = distDir(target, site);
     const child = spawn(process.execPath, [WRANGLER, "dev", "--port", target.ports[site], "--ip", target.hosts[site], "--inspector-port", target.ports[site] + 1000, "--show-interactive-dev-session=false"], {
       cwd: dir,
-      env: { ...wranglerEnv, CI: "1" },
+      env: { ...wranglerEnv, CI: "1", WRANGLER_REGISTRY_PATH: registry },
       stdio: ["ignore", "pipe", "pipe"],
     });
     const log = createWriteStream(path.join(dir, "dev.log"));

@@ -2,7 +2,7 @@
 import { existsSync } from "node:fs";
 import { chromium } from "playwright-core";
 
-const CHROME = [process.env.NMP_CHROME, "/opt/pw-browsers/chromium"].filter(Boolean).find((file) => existsSync(file));
+export const CHROME = [process.env.NMP_CHROME, "/opt/pw-browsers/chromium"].filter(Boolean).find((file) => existsSync(file));
 // A step ends within the runtime's 90-second limit.
 const STEP_LIMIT_MS = 120_000;
 
@@ -124,9 +124,14 @@ export class Visitor {
   }
 }
 
-// The company closes its window as soon as it has answered, which can end the click early.
+// Confirms, then waits until the company closes its window. An error shown there fails at
+// once instead of leaving the step waiting.
 export async function confirmWindow(window) {
+  const closed = window.isClosed() ? Promise.resolve() : window.waitForEvent("close", { timeout: STEP_LIMIT_MS });
   await window.click("#confirm").catch((error) => {
     if (!window.isClosed()) throw error;
   });
+  const refused = window.locator(".error:visible").waitFor({ timeout: STEP_LIMIT_MS }).then(() => window.innerText(".error"));
+  const message = await Promise.race([closed.then(() => null), refused.catch(() => null)]);
+  if (message) throw new Error(`The company's window said: ${message}`);
 }
