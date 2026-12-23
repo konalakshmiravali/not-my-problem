@@ -53,9 +53,9 @@ Groups 1 to 7 need no input from the author and are built and tested locally in 
 
 ## 7. Local dress rehearsal
 
-- [ ] 7.1 Add `npm run go-no-go`, covering deploy, three round trips, one slow customer, the official check and a report; verify its test steps pass against the local sites, and its deploy step passes Wrangler's dry run
-- [ ] 7.2 Run the whole local suite from a fresh checkout, including three consecutive round trips; verify everything passes, and save the local report
-- [ ] 7.3 Write the author's go/no-go instructions; verify every command in them that can run locally does so as written
+- [x] 7.1 Add `npm run go-no-go`, covering deploy, three round trips, one slow customer, the official check and a report; verify its test steps pass against the local sites, and its deploy step passes Wrangler's dry run
+- [x] 7.2 Run the whole local suite from a fresh checkout, including three consecutive round trips; verify everything passes, and save the local report
+- [x] 7.3 Write the author's go/no-go instructions; verify every command in them that can run locally does so as written
 
 ## 8. Go/no-go on 27 December (needs the author)
 
