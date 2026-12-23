@@ -1,0 +1,132 @@
+// Drives the case site as a visitor would, for the browser tests and the go/no-go run.
+import { existsSync } from "node:fs";
+import { chromium } from "playwright-core";
+
+const CHROME = [process.env.NMP_CHROME, "/opt/pw-browsers/chromium"].filter(Boolean).find((file) => existsSync(file));
+// A step ends within the runtime's 90-second limit.
+const STEP_LIMIT_MS = 120_000;
+
+export function launchBrowser() {
+  return chromium.launch(CHROME ? { executablePath: CHROME } : { channel: "chrome" });
+}
+
+export class Visitor {
+  /**
+   * @param {import("playwright-core").Browser} browser
+   * @param {{case: string, gym: string, collector: string}} origins
+   * @param {{address?: string}} [options] address: a made-up visitor address, for local
+   *   runs only. It keeps each test under the limit on new cases.
+   */
+  static async open(browser, origins, { address } = {}) {
+    const visitor = new Visitor();
+    visitor.origins = origins;
+    visitor.context = await browser.newContext();
+    visitor.context.setDefaultTimeout(20_000);
+    if (address) {
+      await visitor.context.route(`${origins.case}/api/cases`, (route) => route.continue({ headers: { ...route.request().headers(), "cf-connecting-ip": address } }));
+    }
+    visitor.requests = [];
+    visitor.responses = [];
+    visitor.errors = [];
+    visitor.context.on("request", (request) => visitor.requests.push({ url: request.url(), method: request.method(), body: request.postData() || "", headers: request.headers() }));
+    visitor.context.on("response", (response) => {
+      if (!response.url().includes("/runtime/")) visitor.responses.push({ url: response.url(), text: response.text().catch(() => "") });
+    });
+    visitor.context.on("weberror", (error) => visitor.errors.push(error.error().message));
+    visitor.page = await visitor.context.newPage();
+    await visitor.page.goto(origins.case);
+    await visitor.ready();
+    return visitor;
+  }
+
+  async ready() {
+    await this.page.waitForSelector('body[data-ready="true"]', { timeout: STEP_LIMIT_MS });
+  }
+
+  close() {
+    return this.context.close();
+  }
+
+  text(selector) {
+    return this.page.locator(selector).innerText();
+  }
+
+  status() {
+    return this.text("#status");
+  }
+
+  caseNumber() {
+    return this.text("#case-number");
+  }
+
+  notice() {
+    return this.text("#notice");
+  }
+
+  async lastReply() {
+    return this.page.locator("#ns-msgs .ns-msg.bot:not(.ns-consent)").filter({ hasNot: this.page.locator(".ns-private-value") }).last().innerText();
+  }
+
+  statement() {
+    return this.page.evaluate(() => window.__nsweb.engine.slyData.payment_statement || null);
+  }
+
+  modelRequests() {
+    return this.requests.filter(({ url, method }) => url.includes("/chat/completions") && method === "POST");
+  }
+
+  async newCase(situation) {
+    const before = await this.caseNumber();
+    await this.page.selectOption("#situation", situation);
+    await this.page.click("#new-case");
+    await this.page.waitForFunction((old) => {
+      const now = document.querySelector("#case-number")?.textContent;
+      return /^C-/.test(now) && now !== old;
+    }, before);
+    await this.ready();
+  }
+
+  async useGuidedRun() {
+    await this.page.check("#mode-guided");
+  }
+
+  /**
+   * Runs one step to its end.
+   *
+   * @param {number} step
+   * @param {object} [options]
+   * @param {boolean} [options.guided]
+   * @param {"allow" | "decline"} [options.consent] The answer to the runtime's consent card.
+   * @param {"open" | "cancel"} [options.prompt] The answer to the prompt that opens a company's window.
+   * @param {(window: import("playwright-core").Page) => Promise<void>} [options.inWindow] What the visitor does there.
+   */
+  async step(step, { guided = false, consent = "allow", prompt = "open", inWindow = confirmWindow } = {}) {
+    await this.page.click(`[data-step="${step}"]`);
+    if (step !== 4 && !guided) {
+      await this.page.locator(`.ns-consent button[data-d="${consent}"]`).click();
+      if (consent === "decline") return this.ready();
+    }
+    if (step === 2 || step === 3) {
+      const button = this.page.locator(`.ns-action-window button[data-d="${prompt}"]`);
+      if (prompt === "cancel") {
+        await button.click();
+      } else {
+        const [window] = await Promise.all([this.context.waitForEvent("page"), button.click()]);
+        await window.waitForSelector("#confirm");
+        await inWindow(window);
+      }
+    }
+    await this.ready();
+  }
+
+  async roundTrip(options) {
+    for (const step of [1, 2, 3, 4]) await this.step(step, options);
+  }
+}
+
+// The company closes its window as soon as it has answered, which can end the click early.
+export async function confirmWindow(window) {
+  await window.click("#confirm").catch((error) => {
+    if (!window.isClosed()) throw error;
+  });
+}

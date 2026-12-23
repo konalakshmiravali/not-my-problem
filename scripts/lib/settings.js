@@ -14,9 +14,9 @@ export function workerName(site) {
 
 // The case site uses another host name than its partners, so the runtime's local key
 // cookie never reaches them.
-export function localTarget(portBase = Number(process.env.NMP_PORT_BASE || 8801)) {
+export function localTarget({ name = "local", portBase = Number(process.env.NMP_PORT_BASE || 8801) } = {}) {
   return {
-    name: "local",
+    name,
     ports: { case: portBase, gym: portBase + 1, collector: portBase + 2 },
     hosts: { case: "127.0.0.1", gym: "localhost", collector: "localhost" },
     origins: {

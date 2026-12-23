@@ -1,0 +1,16 @@
+#status { font-size: 1.2rem; }
+#status[data-status="CLOSED"] { color: #116329; }
+#status[data-status="STAFF_REVIEW"] { color: #7d4e00; }
+#status[data-status="UNPAID"], #status[data-status="UNKNOWN"] { color: #a40e26; }
+fieldset { border: 0; padding: 0; margin: 12px 0; }
+fieldset label { font-weight: 400; margin-top: 4px; }
+legend { font-weight: 600; padding: 0; }
+.help { border-left: 4px solid #7d4e00; padding-left: 12px; }
+#agent-app { --ns-primary: #1f4e79; --ns-accent: #1f4e79; }
+.step-bar { position: sticky; top: 0; z-index: 5; padding: 10px 16px; box-shadow: 0 2px 6px rgb(0 0 0 / 12%); }
+.step-bar p { margin: 4px 0; }
+.step-bar .buttons { margin-top: 4px; }
+#notice:empty { display: none; }
+#agent-app { scroll-margin-top: 200px; }
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: min(720px, calc(100vh - 220px)); min-height: 420px; }
+@media (max-width: 760px) { .step-bar { position: static; } #agent-app { scroll-margin-top: 0; } }

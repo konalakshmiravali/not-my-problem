@@ -1,0 +1,221 @@
+import { Assistant } from "./lib/assistant.js";
+import { openCase, readCase, savedCase } from "./lib/case-api.js";
+import { askGym, getStatement, sendStatement } from "./lib/guided.js";
+import { DEFAULT_SITUATION, SITUATIONS } from "./lib/situations.js";
+import { describeStatus } from "./lib/status.js";
+import { DEFAULT_REPLY, STEP_MESSAGES, explainDecision, explainReply, explainStatement, explainStatus } from "./lib/wording.js";
+
+const $ = (selector) => document.querySelector(selector);
+const stepButtons = [...document.querySelectorAll("[data-step]")];
+
+const RETRY = {
+  1: "The gym did not answer. You can run step 1 again.",
+  2: "No statement arrived. You can run step 2 again. Confirm within 90 seconds of starting the step.",
+  3: "The collector did not take the statement. You can run step 3 again.",
+};
+const NEXT = {
+  1: "The gym answered without proof of payment. Next: step 2.",
+  2: "The signed statement is held on this page. Next: step 3.",
+  3: "The collector answered. The status above changes only when step 4 reads its record.",
+  4: "",
+};
+
+let record = null; // the collector's record, as last read
+let situation = DEFAULT_SITUATION;
+let assistant = null;
+let guidedStatement = null;
+let busy = true;
+let turnRunning = false;
+
+function drawBusy() {
+  const blocked = busy || turnRunning;
+  for (const button of stepButtons) button.disabled = blocked || !record;
+  $("#new-case").disabled = blocked;
+  document.body.dataset.ready = String(!blocked);
+}
+
+function notice(text) {
+  $("#notice").textContent = text;
+}
+
+function heldStatement() {
+  return assistant ? assistant.statement : guidedStatement;
+}
+
+function drawHeld() {
+  $("#held").textContent = heldStatement() ? "Held privately on this page" : "None yet";
+}
+
+// The only code that draws the account status.
+function drawStatus(code) {
+  const { label, confirmed } = describeStatus(code);
+  $("#status").textContent = label;
+  $("#status").dataset.status = confirmed ? code : "UNKNOWN";
+  $("#status-time").textContent = confirmed ? `Read from the collector's record at ${new Date().toLocaleTimeString()}` : "";
+}
+
+function drawCase() {
+  $("#case-number").textContent = record?.case_number || "None";
+  if (!record) return;
+  const { debt } = record;
+  $("#debt").textContent = `${(debt.amount_minor / 100).toFixed(2)} ${debt.currency} from ${debt.original_creditor}, account ${debt.account_reference}`;
+  $("#sold").textContent = debt.sold_on;
+}
+
+async function readStatus() {
+  try {
+    const fresh = await readCase(record.case_number);
+    if (!fresh) throw new Error("The collector has no such case.");
+    record = fresh;
+    drawStatus(fresh.status);
+    return fresh.status;
+  } catch {
+    drawStatus(null);
+    return null;
+  }
+}
+
+function privateData() {
+  return {
+    case_ref: { case_number: record.case_number, collector: record.collector },
+    membership_ref: SITUATIONS.find((one) => one.id === situation).membership,
+    demo_gym_reply: $("#gym-reply").value.trim() || DEFAULT_REPLY,
+  };
+}
+
+const guidedMode = () => $("#mode-guided").checked;
+
+function guidedLog(speaker, text) {
+  const line = document.createElement("p");
+  const name = document.createElement("strong");
+  name.textContent = `${speaker}: `;
+  line.append(name, text);
+  $("#guided-log").append(line);
+}
+
+const GUIDED = {
+  1: async () => explainReply((await askGym(privateData())).reply),
+  2: async () => {
+    const result = await getStatement(privateData());
+    guidedStatement = result.sly_data.payment_statement;
+    if (assistant) assistant.statement = guidedStatement;
+    return explainStatement(result.message);
+  },
+  3: async () => {
+    const result = await sendStatement({ ...privateData(), payment_statement: heldStatement() });
+    return explainDecision(result.message, result.code);
+  },
+  4: async (status) => explainStatus(status),
+};
+
+async function runGuided(step, status) {
+  guidedLog("You (prewritten)", STEP_MESSAGES[step]);
+  try {
+    guidedLog("Guide (prewritten, no AI)", await GUIDED[step](status));
+    return true;
+  } catch (error) {
+    guidedLog("Guide (prewritten, no AI)", `That did not finish. ${error.message}`);
+    return false;
+  }
+}
+
+async function runStep(step) {
+  if (busy || turnRunning) return;
+  busy = true;
+  drawBusy();
+  notice("");
+  try {
+    if (step === 3 && !heldStatement()) {
+      notice("You have no signed statement yet. Run step 2 to get one from the gym.");
+      return;
+    }
+    // Read the record first, so no model can delay or change the status.
+    const status = step === 4 ? await readStatus() : null;
+    if (step === 4 && !status) notice("The status could not be confirmed. You can run step 4 again.");
+    const before = heldStatement();
+    // The runtime asks for permission in the chat, so bring it into view.
+    if (assistant && step !== 4) $("#agent-app").scrollIntoView({ block: "start" });
+    let worked;
+    if (guidedMode()) worked = await runGuided(step, status);
+    else if (assistant) worked = await assistant.run(step, STEP_MESSAGES[step]);
+    else throw new Error("The assistant could not load. Choose the guided run.");
+    if (step === 2) worked = Boolean(heldStatement()) && heldStatement() !== before;
+    if (step !== 4) notice(worked ? NEXT[step] : RETRY[step]);
+  } catch (error) {
+    notice(error.message);
+  } finally {
+    busy = false;
+    drawHeld();
+    drawBusy();
+  }
+}
+
+async function newCase() {
+  busy = true;
+  drawBusy();
+  try {
+    await openCase($("#situation").value);
+    // A reload clears the chat, the private fields and the partner sessions together.
+    location.reload();
+  } catch (error) {
+    notice(`A new case could not be started. ${error.message}`);
+    busy = false;
+    drawBusy();
+  }
+}
+
+async function loadCase() {
+  const saved = savedCase();
+  situation = saved?.situation || DEFAULT_SITUATION;
+  $("#situation").value = situation;
+  try {
+    record = (saved && await readCase(saved.caseNumber)) || await openCase(situation);
+    drawCase();
+    drawStatus(record.status);
+  } catch (error) {
+    drawCase();
+    drawStatus(null);
+    notice(`The case could not be loaded. ${error.message} Reload the page, or start a new case.`);
+  }
+}
+
+async function loadAssistant() {
+  const loading = new Assistant({
+    privateData: () => (record ? privateData() : {}),
+    onBusy: (running) => { turnRunning = running; drawBusy(); drawHeld(); },
+    onModelFailure: () => { $("#model-help").hidden = false; },
+  });
+  try {
+    await loading.start();
+    assistant = loading;
+    $("#assistant-status").textContent = "Assistant connected to this page.";
+    $("#ns-newchat").addEventListener("click", () => setTimeout(drawHeld));
+  } catch (error) {
+    console.error("Assistant startup failed", error);
+    $("#assistant-status").textContent = "The assistant could not load. You can still use the guided run.";
+    $("#model-help").hidden = false;
+  }
+}
+
+function drawMode() {
+  $("#guided").hidden = !guidedMode();
+}
+
+$("#situation").replaceChildren(...SITUATIONS.map(({ id, label }) => new Option(label, id)));
+$("#gym-reply").value = DEFAULT_REPLY;
+$("#mode-assistant").checked = true;
+for (const button of stepButtons) button.addEventListener("click", () => runStep(Number(button.dataset.step)));
+for (const radio of document.querySelectorAll("[name=mode]")) radio.addEventListener("change", drawMode);
+$("#new-case").addEventListener("click", newCase);
+$("#use-guided").addEventListener("click", () => { $("#mode-guided").checked = true; drawMode(); $("#model-help").hidden = true; });
+$("#use-key").addEventListener("click", () => {
+  const settings = document.querySelector("#agent-app .ns-settings");
+  if (settings) settings.open = true;
+  document.querySelector("#agent-app input[type=password]")?.focus();
+});
+drawBusy();
+drawMode();
+await Promise.all([loadCase(), loadAssistant()]);
+busy = false;
+drawHeld();
+drawBusy();

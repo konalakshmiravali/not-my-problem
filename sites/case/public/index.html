@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Not My Problem</title>
+    <meta name="description" content="A demo: prove a debt was paid before it was sold, with a statement one company signs and another can check.">
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="assistant.css">
+    <link rel="stylesheet" href="case.css">
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>Not My Problem</header>
+    <main>
+      <h1>She paid. Then the gym sold the debt.</h1>
+      <p>Get proof from the gym, and take it to the collector. All companies, people and records here are made up.</p>
+
+      <section class="card" aria-labelledby="case-heading">
+        <h2 id="case-heading">The case</h2>
+        <dl class="facts">
+          <dt>Case number</dt><dd id="case-number">…</dd>
+          <dt>Debt claimed</dt><dd id="debt">…</dd>
+          <dt>Sold on</dt><dd id="sold">…</dd>
+          <dt>Signed statement</dt><dd id="held">None yet</dd>
+        </dl>
+        <label for="situation">Made-up situation</label>
+        <div class="buttons">
+          <select id="situation" autocomplete="off"></select>
+          <button id="new-case" type="button" class="secondary">Start a new case</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="steps-heading">
+        <h2 id="steps-heading">Before you start</h2>
+        <label for="gym-reply">What the gym's front desk will say (edit it if you like)</label>
+        <textarea id="gym-reply" maxlength="280" rows="2" cols="60" autocomplete="off"></textarea>
+        <fieldset>
+          <legend>Who runs the steps</legend>
+          <label><input type="radio" name="mode" id="mode-assistant" value="assistant" autocomplete="off" checked> The assistant below</label>
+          <label><input type="radio" name="mode" id="mode-guided" value="guided" autocomplete="off"> Guided run: prewritten wording, no AI</label>
+        </fieldset>
+      </section>
+
+      <section class="card step-bar" aria-label="Run the steps">
+        <p>Status at Halden Recovery: <strong id="status" role="status" data-status="UNKNOWN">Reading…</strong> <span id="status-time" class="hint"></span></p>
+        <div class="buttons">
+          <button type="button" data-step="1" disabled>1. Ask Ironleaf Gym</button>
+          <button type="button" data-step="2" disabled>2. Get its signed statement</button>
+          <button type="button" data-step="3" disabled>3. Send it to Halden Recovery</button>
+          <button type="button" data-step="4" disabled>4. Read the collector's record</button>
+        </div>
+        <p id="notice" role="status"></p>
+        <div id="model-help" class="help" hidden>
+          <p>The AI model could not answer. You can add your own API key, or continue without AI.</p>
+          <div class="buttons">
+            <button id="use-key" type="button" class="secondary">Add my API key</button>
+            <button id="use-guided" type="button" class="secondary">Use the guided run</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="guided" class="card" aria-labelledby="guided-heading" hidden>
+        <h2 id="guided-heading">Guided run: prewritten wording, no AI</h2>
+        <p class="hint">The companies' windows, signatures, decisions and status are the real ones. Only the assistant's words are prewritten. Pressing a step contacts the company it names.</p>
+        <div id="guided-log" role="log"></div>
+      </section>
+
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">The assistant</h2>
+        <p>It asks one company at a time, and only after you agree. Until you add a key, a labelled script answers instead of a real model.</p>
+        <p class="assistant-note">With your own key, your messages and this page's case data go to the provider you choose in the settings below.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, it could not load. You can still use the guided run.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

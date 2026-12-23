@@ -28,6 +28,8 @@ async function buildSite(site, target, keys) {
   await mkdir(publicDir, { recursive: true });
   await cp(path.join(ROOT, "sites", site, "public"), publicDir, { recursive: true });
   await cp(path.join(SKILL, "runtime"), path.join(publicDir, "runtime"), { recursive: true });
+  await cp(path.join(ROOT, "sites/shared/base.css"), path.join(publicDir, "base.css"));
+  if (site !== "case") await cp(path.join(ROOT, "sites/shared/window.js"), path.join(publicDir, "bridge/window.js"));
   if (site === "case") {
     await cp(path.join(SKILL, "templates/assistant.css"), path.join(publicDir, "assistant.css"));
     await cp(path.join(ROOT, "packages/demo-cases/src/situations.js"), path.join(publicDir, "lib/situations.js"));
@@ -39,7 +41,7 @@ async function buildSite(site, target, keys) {
   const network = describe(target.origins);
   await writeAgentFiles(publicDir, network, target);
   await writeFile(path.join(dist, "wrangler.json"), json(wranglerConfig(site, dist, keys)));
-  if (target.name === "local" && site === "gym") {
+  if (target.ports && site === "gym") {
     await writeFile(path.join(dist, ".dev.vars"), `GYM_SIGNING_KEY='${JSON.stringify(keys.privateKey)}'\n`, { mode: 0o600 });
   }
 }
@@ -101,7 +103,7 @@ function wranglerConfig(site, dist, keys) {
   if (site === "case") {
     config.services = [{ binding: "COLLECTOR", service: workerName("collector"), entrypoint: "CaseDesk" }];
     config.ratelimits = [{ name: "NEW_CASE_LIMIT", namespace_id: "1001", simple: { limit: 10, period: 60 } }];
-    config.vars = { ALLOWED_MODELS: [MODEL] };
+    config.vars = { ALLOWED_MODELS: [MODEL], MODEL_DAILY_LIMIT: 5000, MODEL_SPEND_CAP: 0 };
   }
   if (site === "gym") {
     config.assets.run_worker_first.push("/staff", "/.well-known/payment-statement-keys.json");
