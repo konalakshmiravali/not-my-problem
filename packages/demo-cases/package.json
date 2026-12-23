@@ -1,0 +1,13 @@
+{
+  "name": "@not-my-problem/demo-cases",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Made-up companies, situations and records for the demo.",
+  "type": "module",
+  "exports": {
+    "./companies.js": "./src/companies.js",
+    "./situations.js": "./src/situations.js",
+    "./gym-records.js": "./src/gym-records.js",
+    "./collector-records.js": "./src/collector-records.js"
+  }
+}

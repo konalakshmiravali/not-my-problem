@@ -1,0 +1,28 @@
+{
+  "name": "not-my-problem",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "keys": "node scripts/keys.js",
+    "build": "node scripts/build.js",
+    "dev": "node scripts/dev.js",
+    "deploy": "node scripts/deploy.js",
+    "fixtures": "node packages/payment-statement/scripts/generate-fixtures.js",
+    "test": "vitest run --project unit --project workers",
+    "test:browser": "vitest run --project browser",
+    "check:local": "node scripts/check-local.js",
+    "go-no-go": "node scripts/go-no-go.js"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.13.2",
+    "playwright-core": "^1.63.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}
