@@ -13,7 +13,7 @@ Her agent works out which fact the collector is missing, gets it from the gym, t
 
 This is a hackathon entry of three public websites: the customer's case site, the gym and the collector. The companies are fictional and the records are made up. Nothing is built yet.
 
-**How it was reviewed.** Seven independent reviewers read the concept and the challenge repository: architecture, technical reuse, scope, reader experience, delivery, structure and inventive alternatives. All seven completed. They read code but ran none. Changes they suggest are marked as proposals until the author accepts them.
+**How it was reviewed.** Seven independent reviewers read the concept and the challenge repository: architecture, technical reuse, scope, reader experience, delivery, structure and inventive alternatives. All seven completed. They read code but ran none. Changes they suggest are marked as proposals, or as accepted where the author has agreed.
 
 File references are relative to the challenge repository, `cognizant-ai-labs/agentic-web`, at commit `1dea725`.
 
@@ -25,14 +25,14 @@ File references are relative to the challenge repository, `cognizant-ai-labs/age
 
 **1. The collector has no reason to believe the gym's confirmation.** Six of the seven reviewers rated this a blocker, or tied it to one. The gym's answer passes through the customer's browser, and possibly through an AI model, before it reaches the collector. The customer could change it. It would be worth no more than a forwarded email.
 
-*Proposal:* the gym's server issues a signed statement containing the account, amount, cleared date, sale date and an expiry. The collector's code checks the signature. The model carries only a reference and never retypes the facts. The alternative is for the collector's server to look the reference up at the gym. Signing is not new here: Firm Offer already does it (`docs/agentic_websites.md`, line 220).
+*Accepted:* the gym's server issues a signed statement containing the account, amount, cleared date, sale date and an expiry. The collector's code checks the signature. The model carries only a reference and never retypes the facts. The alternative, not chosen, was for the collector's server to look the reference up at the gym. Signing is not new here: Firm Offer already does it (`docs/agentic_websites.md`, line 220).
 
 **2. The closure check would not work.** There are two separate causes:
 
 - The runtime allows one call to each partner per customer message, so "submit, then check" in one message skips the check (`skills/agentify-website/runtime/runner.js`, lines 68-79).
 - A company's change happens in its own window. Without a server, the change exists only in that window (`skills/agentify-website/references/linking.md`, lines 154-156). A later check would not see the closure.
 
-*Proposal:* give the collector a small server that stores each case, and use three customer steps: ask the gym, submit to the collector, check the status. Show "closed" only after a fresh read of the collector's record. If the outcome is unclear, read the status and never resubmit.
+*Accepted:* give the collector a small server that stores each case, and use three customer steps: ask the gym, submit to the collector, check the status. Show "closed" only after a fresh read of the collector's record. If the outcome is unclear, read the status and never resubmit.
 
 **3. An email may do much of the same job.** The customer can send her bank record to the collector as a written dispute. The collector could also ask the gym itself, since it has a reason to.
 
@@ -117,6 +117,7 @@ Do not cut the closure check or the account mismatch run.
 - **Refund for a no-show at an overbooked hotel.** Rejected by author: the hotel's manager already had the evidence, the records and the authority, so the agent added nothing to an email.
 - **Refused no-claims discount on car insurance.** Not chosen: a standard letter often settles it.
 - **Energy bill after moving out.** Not chosen: the landlord may become liable, so has a reason to stall.
+- **Collector looks the payment up at the gym by reference.** Not chosen: it needs a direct connection between the two companies, while a signed statement can be checked without one.
 - **Gym hires a collector instead of selling the debt.** Set aside during ideation: the gym could then call the collector off, leaving one company with both the evidence and the decision.
 
 ## Key Decisions & Staging for Next Steps
@@ -124,6 +125,9 @@ Do not cut the closure check or the account mismatch run.
 **Decided**
 
 - The dispute is a gym bill that was paid before the account was sold.
+- The gym's server signs its payment statement, and the collector's code checks the signature. The model carries only a reference.
+- The collector has a small server that stores each case.
+- The customer takes three steps: ask the gym, submit to the collector, check the status. "Closed" appears only after a fresh read of the collector's record.
 
 **Working assumptions, not yet challenged by the author**
 
@@ -133,11 +137,10 @@ Do not cut the closure check or the account mismatch run.
 
 **Open, in the order to settle them**
 
-1. Why does the collector need this agent instead of asking the gym itself?
-2. Does the gym sign its statement, or does the collector look it up?
-3. How does the customer prove the gym account is hers?
-4. Is the dispute recorded with the collector before or after the gym is asked?
-5. Where are the sites hosted, and who pays for the model?
+1. Why does the collector need this agent instead of asking the gym itself? *Proposal:* the collector trusts its file until someone disputes it, and asking the seller is a slow manual request. The customer knows there is an error, has a relationship with both companies and can ask for her own record. The weak point is that the sale already gives the collector a contact at the gym.
+2. How does the customer prove the gym account is hers?
+3. Is the dispute recorded with the collector before or after the gym is asked?
+4. Where are the sites hosted, and who pays for the model?
 
 **Proposed first build step.** Before any design work, test the riskiest path with bare pages on real hosts: the gym signs a statement, the collector checks it and closes the account, and a separate read shows it closed. Then run the official check. If this fails, reduce the scope before building screens.
 
