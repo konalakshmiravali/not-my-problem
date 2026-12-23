@@ -32,6 +32,10 @@ In this change the proxy SHALL answer from fixed rules, SHALL call no outside se
 - **WHEN** the visitor edits the gym's reply while the mock is answering
 - **THEN** the mock says it cannot interpret edited replies and suggests adding a key
 
+#### Scenario: Typed message
+- **WHEN** the visitor types their own message while the mock is answering
+- **THEN** the mock says it only follows the step buttons and suggests adding a key
+
 ### Requirement: Limits are checked before answering
 The proxy SHALL check a daily limit and a hard spending cap before producing any answer. When either is reached, or cannot be checked, it SHALL refuse with a short message the visitor can read.
 

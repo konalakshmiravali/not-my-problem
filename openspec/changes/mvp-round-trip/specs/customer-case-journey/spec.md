@@ -13,12 +13,16 @@ The case site SHALL start each visitor on a new case that survives a page reload
 - **WHEN** the visitor reloads the page in the same tab
 - **THEN** the same case number is shown
 
+#### Scenario: Reload after closure
+- **WHEN** the visitor reloads the page of a closed case
+- **THEN** the page reads the collector's record on load and shows Closed
+
 #### Scenario: Reset after closure
 - **WHEN** the visitor resets a closed case
 - **THEN** a new case number appears with the status Unpaid and an empty chat
 
 ### Requirement: One step per button
-The case site SHALL show four separate buttons: ask the gym, get the signed statement, send it to the collector, and check the status. Each SHALL send one chat message that calls at most one company. All step buttons SHALL be unavailable while a message is running.
+The case site SHALL show four separate buttons: ask the gym, get the signed statement, send it to the collector, and check the status. Each SHALL send one chat message that calls at most one company. All step buttons SHALL be unavailable from the moment one is pressed until its message ends.
 
 #### Scenario: Running one step
 - **WHEN** the visitor presses a step button
@@ -57,8 +61,8 @@ The signed statement SHALL travel from the gym to the case site to the collector
 The visitor SHALL confirm the submission in the collector's own window, which shows the facts being sent. Without a held statement, the step SHALL send nothing and tell the visitor to get one.
 
 #### Scenario: No statement held
-- **WHEN** the visitor tries to send before a statement has arrived
-- **THEN** nothing is sent, and the page points to the gym step
+- **WHEN** the visitor presses the send button before a statement has arrived
+- **THEN** no chat message or statement is sent, and the page points to the gym step
 
 #### Scenario: Sending again
 - **WHEN** the visitor sends the same statement a second time
@@ -68,7 +72,7 @@ The visitor SHALL confirm the submission in the collector's own window, which sh
 The case site's own code SHALL draw the account status from the status code in a fresh read of the collector's record. Agent wording and submission results SHALL NOT change it. An unreadable or unrecognised answer SHALL NOT be shown as Closed.
 
 #### Scenario: Submission accepted but not yet read
-- **WHEN** the collector accepts the statement and no later status read has happened
+- **WHEN** the collector accepts the statement and the page has not read the status since
 - **THEN** the page still shows Unpaid
 
 #### Scenario: Status read after closure

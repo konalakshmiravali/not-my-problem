@@ -14,9 +14,14 @@ The runtime is `cognizant-ai-labs/agentic-web`, commit `1dea725`. These facts sh
 | Agents inside one site share all private fields. Filtering happens only when an agent calls a partner | Read in `runtime/runner.js`, `dispatchToolCall` | Each company needs its own agent with its own list of fields |
 | A partner action that changes something must run in the partner's own window | Read in `runtime/action-transport.js`, `serveActionBridge` | Sending to the collector opens a second window |
 | Text sent during a running message is added to that message | Read in `runtime/ui.js`, `send` | Disable step buttons while a message runs |
+| The runtime needs the template's page section and stylesheet. Without them the agents panel covers Send, and the official check cannot use the page | Ran both ways | "Bare" still includes the template layout |
+| In mock mode the chat shows only the first sentence of a router's refusal | Forced a 429 in the browser | Write limit messages as one sentence |
+| The official check will not run as root, and connects directly instead of through a proxy | Ran it here, and read `conformance/guard_proxy.mjs` | The hosted check must run on the author's computer |
 | If the site's own router answers 402, 408, 429 or 5xx, the official check treats that as no answer | Read in `conformance/how_it_works.md`, "The real request" | The mock must answer normally, not refuse by default |
 
-Not yet tested: the real bridge between three hosted sites, and the official check. Task groups 1 and 7 cover them.
+A throwaway version of the whole path was then built on three local Workers and driven in Chromium. These worked: all four steps, both company windows, private fields, a repeat submission, the 90-second loss and reissue, the guided run with no model request, separate cases in two tabs, and a visitor key that never reached the proxy. The official check passed on the local case site with `--scripted-only`.
+
+Not yet tested: anything on hosted Cloudflare, and any real model.
 
 ## Goals / Non-Goals
 
@@ -46,6 +51,10 @@ vendor/agentic-web/           pinned runtime, build script, licence
 ```
 
 Each site is a Cloudflare Worker with static assets, written as plain ES modules. The runtime is copied into each site's assets by a script, and a test compares the copy with the pinned source.
+
+Tools: Node 22, Wrangler 4, Vitest 5 with `@cloudflare/vitest-plugin` (the current name of the Workers test plugin), `@cfworker/json-schema`, and `playwright-core` using an installed Chrome.
+
+Each site's origin appears in partner URLs, `allowed_peers`, `link_labels` and `callerOrigins`, and the network file format has no variables. So `npm run build` writes these files from templates, using three origins from one settings file: local ports by default, or `https://nmp-<site>.<subdomain>.workers.dev` for a deploy.
 
 Gym records are imported only by the gym's server code, so the other account number never lands in a public file.
 
@@ -83,6 +92,8 @@ The collector's configuration maps each trusted issuer to its public keys. The g
 
 *Alternative:* fetch the key from the original creditor's website during a check. More realistic, since this collector never dealt with the gym, but it adds a network failure to the critical path. It can be added later without changing the format.
 
+`npm run keys` creates the key pair once, in a git-ignored file. The build puts the public half in the collector's configuration, and the deploy script stores the private half as the gym's Worker secret. Local, test and hosted keys are separate.
+
 ### 4. One Durable Object per case at the collector
 
 It stores the debt, the status, and the first result for each statement ID. Requests to one object are handled in order, so simultaneous duplicate submissions produce one decision, and a read after closure is always current. The check and write happen in one storage transaction. Cases delete themselves after seven days.
@@ -100,6 +111,36 @@ The gym stores nothing. It looks up fixed records by membership number and signs
 | `PAID_BEFORE_SALE` | `CLOSED` |
 | `CLEARED_ON_SALE_DATE`, `SALE_DATE_MISMATCH` | `STAFF_REVIEW` |
 | Every other result | `UNPAID` |
+
+Results and the requirement each one names:
+
+| Result | Requirement |
+| --- | --- |
+| Any verification failure | `signed_statement` |
+| `PAYMENT_UNDER_REVIEW`, `ACCOUNT_MISMATCH` | `account_match` |
+| `NO_PAYMENT_RECORD` | `payment_record` |
+| `PAYMENT_PENDING` | `payment_cleared` |
+| `PAYMENT_REVERSED` | `payment_not_reversed` |
+| `AMOUNT_NOT_COVERED` | `full_amount` |
+| `SALE_DATE_MISMATCH` | `sale_date_match` |
+| `CLEARED_AFTER_SALE`, `CLEARED_ON_SALE_DATE` | `cleared_before_sale` |
+
+### 5a. Made-up situations
+
+Every collector case is for 89.00 USD, sold on 2026-03-10. Every gym account shows a zero balance. The picker offers these eight, with the first as default:
+
+| Situation | Account | Membership | What the gym's record shows |
+| --- | --- | --- | --- |
+| Paid before the sale | GYM-1001 | M-2001 | 89.00 cleared 2026-03-03 |
+| Zero balance, no payment | GYM-1002 | M-2002 | No payment |
+| Pending | GYM-1003 | M-2003 | 89.00 pending |
+| Reversed | GYM-1004 | M-2004 | 89.00 cleared 2026-03-03, then reversed |
+| Partial | GYM-1005 | M-2005 | 40.00 cleared 2026-03-03 |
+| Paid on the sale date | GYM-1006 | M-2006 | 89.00 cleared 2026-03-10 |
+| Paid after the sale | GYM-1007 | M-2007 | 89.00 cleared 2026-03-14 |
+| Different account | GYM-1008 | M-2008 | 89.00 cleared 2026-03-03 under GYM-1018 |
+
+The rows for a mismatched account and mismatched sale dates come from signed fixtures only, because an honest gym would not produce them. Names are fictional: the gym is "Ironleaf Gym", the collector is "Halden Recovery", and the energy company is "Brightmoor Energy". The made-up code is 246810 for every member.
 
 ### 6. Private fields and agents
 
@@ -129,6 +170,15 @@ Step 4 does not wait for a model, so a slow or wrong model cannot hide or alter 
 
 A button fills the runtime's own message box and presses its Send button. This uses the visitor's path and needs no runtime change.
 
+The buttons send these exact messages, which the mock also uses to recognise a step:
+
+1. "Ask the gym about my account. What does it say?"
+2. "When did my payment clear? Please get a signed statement from the gym."
+3. "Send my signed statement to the collector."
+4. "What does the collector's record say now?"
+
+All buttons are disabled on press and enabled again when the runtime's Send button leaves its busy state. After step 2, code checks whether a new statement arrived and, if not, says so. Step 3 checks for a held statement before sending any message. The page also reads the status once on load, so a reload shows the true status.
+
 ### 8. The case site's server relays case creation, requirements and status
 
 The browser calls its own origin, and the case Worker calls the collector through a service binding with no caching. The status code passes through unchanged. The submission does not use this route: it goes from the collector's own window to the collector's server.
@@ -147,6 +197,8 @@ The proxy accepts the OpenAI chat format and runs `checkRequest`, `checkDailyLim
 
 `answer` is a rule-based stand-in: it calls the tool each agent needs, then writes fixed text. It also drives the end-to-end tests.
 
+Starting limits: 200 KB per request, only the model named in the network files, 500 answers a day, and a spending cap of 0 with each mock answer costing 0.
+
 *Alternative:* mark the proxy `publisher_funded` now. Rejected because the page would say the site pays for a real model when a script is answering.
 
 The guided run calls the same partner bridges directly, using the runtime's bridge client, with prewritten text in place of the agent. Pressing a guided button that names the company is the visitor's agreement to contact it.
@@ -157,18 +209,20 @@ Reset creates a new case, stores its number for the tab, and reloads. This clear
 
 ## Risks / Trade-offs
 
-- **Something in the real three-site bridge fails on Cloudflare** → Task group 1 deploys it before any features are built. Stop and reconsider the hosting if it fails.
+- **Something works locally but not on hosted Cloudflare** → Local tests use Cloudflare's own Workers engine, so the likely gaps are headers, the service binding and account limits. The author can run `npm run deploy` any time after group 1 to find out early. Building does not wait for it.
 - **Passing with the mock proves the plumbing, not the agent's reasoning** → Report the two separately. A real-model check needs someone's own key and is listed as its own task.
 - **Two pop-up windows in a short demo** → The runtime requires them. Both need one click when prefilled.
 - **After a slow window, too little time remains for the last model calls** → Keep replies short, and time the real run. The statement needs the model calls after the window to finish.
 - **The staff panel is public** → It holds only made-up data, is labelled as a demo staff view, and is not linked from the case site. A real gym would put it behind a login.
 - **An edited gym reply could try to instruct the agent** → It is treated as data, limited to 280 characters, and cannot affect a company's decision or the status display.
-- **Anyone can create cases** → A per-address limit on creation, and automatic deletion after seven days.
+- **Anyone can create cases** → Ten new cases a minute per address, using Cloudflare's rate limit binding on the case site, and automatic deletion after seven days. The collector accepts new cases only through the case site's service binding.
 - **Only the case site passes the official check** → The brief leaves open whether all three must. If they must, the gym and collector need chats, which is a new change.
 
 ## Migration Plan
 
-First deployment, so there is nothing to migrate. Deploy the collector, then the gym, then the case site, because each later site refers to the earlier ones. To roll back, redeploy the previous Worker version. Cases are disposable.
+First deployment, so there is nothing to migrate. The author runs one command, `npm run go-no-go -- --subdomain <name>`, on their own computer after `npx wrangler login`. It deploys the three sites, runs the hosted round trips and the official check, and writes a report. No Cloudflare credential is stored in the repository or the cloud session.
+
+It deploys the collector, then the gym, then the case site, because each later site refers to the earlier ones. To roll back, redeploy the previous Worker version. Cases are disposable.
 
 ## Open Questions
 

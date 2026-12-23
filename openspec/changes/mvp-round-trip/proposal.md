@@ -48,6 +48,6 @@ None. This is the first change.
 
 - **New code:** one shared package and three Cloudflare Workers. The repository has no application code today.
 - **Dependencies:** an unmodified, pinned copy of the agentic-web runtime (Apache 2.0), a Workers-compatible JSON Schema validator, and Wrangler for development.
-- **Accounts:** the author's Cloudflare account is needed to deploy. The design targets the free plan.
+- **Accounts:** the author deploys from their own computer with their Cloudflare account. The design targets the free plan.
 - **Secrets:** one gym signing key, stored as a Worker secret.
 - **Go/no-go evidence:** three consecutive round trips on real hosting, one deliberately slow customer, and a passing official check on the case site.
