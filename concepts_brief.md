@@ -5,7 +5,7 @@
 
 ## Overview
 
-A customer pays her final gym bill on 3 March. On 10 March the gym sells her account to a debt collector, using an old file that still shows the bill as unpaid. The collector demands the money.
+A customer pays her final gym bill on 3 March. On 10 March the gym sells her account to a debt buyer, using an old file that still shows the bill as unpaid. That buyer resells it to a collector, who has never dealt with the gym and now demands the money.
 
 The gym can prove she paid, but it no longer controls the account. The collector can close the account, but it has no proof. The customer is the only link between two companies that each have half the facts.
 
@@ -19,7 +19,7 @@ File references are relative to the challenge repository, `cognizant-ai-labs/age
 
 ## Analysis
 
-**Verdict: the design can now work, but it is not yet a first-place entry.** The story is clear and the runtime appears able to support it. The reviewers who judged its chances said rivals already show each of its mechanisms, the agent looks replaceable by a simple rule, and nobody else can reuse anything.
+**Verdict of the second round: the design can work, but it was not yet a first-place entry.** The story is clear and the runtime appears able to support it. The reviewers who judged its chances said rivals already show each of its mechanisms, the agent looks replaceable by a simple rule, and nobody else can reuse anything.
 
 One reviewer, reading as a judge, scored the concept as described:
 
@@ -30,23 +30,25 @@ One reviewer, reading as a judge, scored the concept as described:
 | Potential impact | 3 | Two fictional companies must both cooperate |
 | Quality of the idea | 3 | A strong story, but familiar mechanisms and a thin role for the agent |
 
-### What stops it winning
+### What stopped it winning
 
-**1. The agent looks like a single rule in code.** Its one insight is that a zero balance can mean *paid* or *sold*. A fixed form asking for the payment date would do the same job. The signed statement also always contains that date, so the agent has nothing to work out.
+The author has accepted a change for each of these four. None is built or tested.
 
-*Proposal:* the collector publishes what it needs before it will close an account. The gym first gives an ordinary, unsigned reply in its own words. The agent compares the two, says what is missing and asks for it. Visitors can change the gym's reply and see the agent's next question change. No wording can close the account, because the collector's code accepts only a valid signed statement.
+**1. The agent looked like a single rule in code.** Its one insight is that a zero balance can mean *paid* or *sold*. A fixed form asking for the payment date would do the same job. The signed statement also always contains that date, so the agent has nothing to work out.
 
-**2. The answer to "why doesn't the collector ask the gym?" is still weak.** An email also tells the collector that its file is wrong, and the sale gives it a contact at the gym.
+*Accepted:* the collector publishes what it needs before it will close an account. The gym first gives an ordinary, unsigned reply in its own words. The agent compares the two, says what is missing and asks for it. Visitors can change the gym's reply and see the agent's next question change. No wording can close the account, because the collector's code accepts only a valid signed statement.
 
-*Proposal:* the debt was sold twice. The gym sold it to a first buyer, who resold it to the collector now chasing her. This collector never dealt with the gym, and the gym does not know who holds the account. The customer really is the only link. This changes the story text and does not need a fourth site. The pitch against email becomes: "An email starts an investigation. This arrives with an answer the collector can check."
+**2. The answer to "why doesn't the collector ask the gym?" was weak.** An email also tells the collector that its file is wrong, and the sale gives it a contact at the gym.
 
-**3. Nothing is left for others to use.** Potential impact reportedly includes tools shared with the community, and several strong rivals publish one.
+*Accepted:* the debt was sold twice. The gym sold it to a first buyer, who resold it to the collector now chasing her. This collector never dealt with the gym, and the gym does not know who holds the account. The customer really is the only link. This changes the story text and does not need a fourth site. The pitch against email becomes: "An email starts an investigation. This arrives with an answer the collector can check."
 
-*Proposal:* publish the payment statement format, the code that checks it, and valid and invalid examples. Show that it works for a second case, such as a closed energy account, without changing the code.
+**3. Nothing was left for others to use.** Potential impact reportedly includes tools shared with the community, and several strong rivals publish one.
+
+*Accepted:* publish the payment statement format, the code that checks it, and valid and invalid examples. Show that it works for a second case, such as a closed energy account, without changing the code.
 
 **4. Judges without a model key would never see the agent think.** They would see only the scripted guided run.
 
-*Proposal:* pay for a small model with a daily limit and a hard spending cap, and keep the visitor's own key and the guided run as fallbacks. This would replace the accepted decision that visitors use their own key. It costs money, and the service must stay up during judging. If it fails, the official check could fail the site, so the page must keep a key field.
+*Accepted:* pay for a small model with a daily limit and a hard spending cap, and keep the visitor's own key and the guided run as fallbacks. This replaces the earlier decision that visitors use their own key. It costs money, and the service must stay up during judging. If it fails, the official check could fail the site, so the page must keep a key field.
 
 ### Technical corrections
 
@@ -112,7 +114,7 @@ The customer explains once. Every "no" names the fact that would make it a "yes"
 - Have each company's own code make its decision.
 - Release a payment statement only after the customer proves the account is hers.
 - Refuse to declare a match when account numbers differ, and give staff the exact question.
-- *Proposal:* publish a reusable payment statement format and checker.
+- Publish a reusable payment statement format and checker.
 
 **Proposed measures of success**
 
@@ -157,14 +159,17 @@ The customer explains once. Every "no" names the fact that would make it a "yes"
 - The customer proves the gym account is hers in the gym's own window, with her membership number and a one-time code. The demo shows a made-up code on screen.
 - The gym is asked first.
 - The sites are hosted on Cloudflare, provided the first build step works there.
-- A labelled guided run works without a model key.
+- The debt was sold twice: the gym sold it to a first buyer, who resold it to the collector now chasing the customer. This collector never dealt with the gym. The first buyer appears only in the story, not as a site.
+- Visitors can change the gym's reply and see the agent work out what is still missing. The collector's code still accepts only a valid signed statement.
+- The payment statement format, the code that checks it, and valid and invalid examples are published for others to use.
+- The author pays for a small model with a daily limit and a hard spending cap, so visitors need no key. Visitors may still use their own key, and a labelled guided run is the last fallback.
 
-**Awaiting the author's decision**
+**To confirm in the design document**
 
-1. The debt was sold twice, so the collector never dealt with the gym.
-2. Visitors can change the gym's reply and see the agent respond.
-3. A reusable statement format and checker are published.
-4. The author pays for a capped model, so judges need no key.
+1. The technical corrections listed in the Analysis, including sending the signed statement itself as private data.
+2. The proposed cuts, including dropping the customer's bank record, which was accepted earlier as a fallback.
+3. The decision table and the measures of success.
+4. The model, its expected cost and the spending cap. No money is spent until the author approves an estimate.
 
 **Proposed schedule**
 
