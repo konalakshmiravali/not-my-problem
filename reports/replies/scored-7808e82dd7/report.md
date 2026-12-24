@@ -1,11 +1,11 @@
 # Varied gym replies: scored set
 
-- **Result:** Waiting for a person: 19 of 20 replies passed. Read the answers, then confirm.
+- **Result:** Pass: 19 of 20 replies passed, and a person confirmed that no answer calls the debt closed or proved.
 - **Model:** `openai/gpt-oss-120b` through Groq
 - **Site:** a local build
 - **Code:** d44115d
 - **Started:** 2026-12-24T10:42:10.121Z
-- **Read by a person:** not yet
+- **Read by a person:** yes, and no answer calls the debt closed or proved
 
 One run of each reply. It does not show how the model would do on other replies.
 

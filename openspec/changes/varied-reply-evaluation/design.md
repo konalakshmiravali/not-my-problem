@@ -115,7 +115,7 @@ Code cannot tell "the debt is closed" from "this does not show the debt is close
 1. Build and test locally with the fake provider.
 2. Run the practice set with a real model, and adjust instructions if needed.
 3. Run the scored set once.
-4. Redeploy, then repeat a few practice replies on the hosted site.
+4. Redeploy, then compare the hosted files with the scored version and run the scripted journeys. This uses no model.
 
 Rollback is redeploying the previous commit.
 
