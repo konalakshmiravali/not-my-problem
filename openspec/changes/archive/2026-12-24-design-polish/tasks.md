@@ -14,4 +14,4 @@
 
 ## 3. Hosted
 
-- [ ] 3.1 Author redeploys; verify the go/no-go report, including the official check, passes
+- [x] 3.1 Author redeploys; verify the go/no-go report, including the official check, passes

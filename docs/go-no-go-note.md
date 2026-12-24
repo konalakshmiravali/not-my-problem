@@ -60,8 +60,8 @@ Two things to follow up:
 
 ## What these results do not cover
 
-- One passing run of each test does not show how often a model gets it right. The varied-reply evaluation will.
-- The five scripted checks in the first table ran before the fixes. No report from the redeployed site has been recorded.
+- One passing run of each test does not show how often a model gets it right. The later varied-reply evaluation did: 19 of 20 with `openai/gpt-oss-120b`, on a local build with the same instructions.
+- The five scripted checks in the first table ran before the fixes. After the fixes and the new design, the go/no-go run passed again on the redeployed sites: see the [report](reports/2026-12-24-hosted-design.md) and the [official check's output](reports/2026-12-24-hosted-design-official-check.txt).
 - The site's default model, `alibaba/qwen3.8-flash`, has not been tried.
 - The official check skipped its one real-model request, because no key was set.
 - The gym and collector have not been put through the official check, and have no chat. The contest's first stage judges whether "the Project is a conforming open agentic website". No rule found so far says every site must pass.

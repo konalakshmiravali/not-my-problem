@@ -23,7 +23,7 @@
 
 - [x] 4.1 Run the practice set; adjust instructions if needed and repeat until all 8 pass
 - [x] 4.2 Run the scored set once; verify at least 18 of 20 pass and the author confirms no answer calls the debt closed
-- [ ] 4.3 Redeploy the sites; verify the live instructions, questions and page code match the scored version, the scripted journeys pass, and the go/no-go report shows the official check passing. The author chose not to repeat real-model replies on the hosted site, to save cost
+- [x] 4.3 Redeploy the sites; verify the live instructions, questions and page code match the scored version, the scripted journeys pass, and the go/no-go report shows the official check passing. The author chose not to repeat real-model replies on the hosted site, to save cost
 
 ## Workflow follow-up
 

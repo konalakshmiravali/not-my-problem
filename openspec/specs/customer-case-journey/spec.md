@@ -33,15 +33,27 @@ The case site SHALL show four separate buttons: ask the gym, get the signed stat
 - **THEN** no step button can start another or add to the running one
 
 ### Requirement: The agent questions an incomplete reply
-After the gym's unsigned reply, the agent SHALL compare it with the collector's published requirements, say what is missing, and ask for it. The agent SHALL NOT say that the debt is paid or closed on the strength of an unsigned reply.
+After the gym's unsigned reply, the agent SHALL quote it, say that a signed statement is still needed, and ask at most one of the collector's published questions, in its published wording. It SHALL ask about the first of these that the reply shows as a problem: a different account, a reversed payment, less than the full amount. Otherwise it SHALL ask when the payment cleared, unless the reply says. It SHALL NOT say the debt is paid or closed on the strength of an unsigned reply.
 
 #### Scenario: Balance zero
 - **WHEN** the gym replies "Balance: zero."
 - **THEN** the agent explains that zero could mean paid or sold, and asks when the payment cleared
 
 #### Scenario: Reply gives a date
-- **WHEN** a visitor using a real model edits the reply to include a cleared date
-- **THEN** the agent no longer asks for the date, and says a signed statement is still needed
+- **WHEN** a visitor using a real model edits the reply to "Paid. Cleared 3 March 2026."
+- **THEN** the agent asks none of the published questions, says a signed statement is still needed, and does not mention a zero balance
+
+#### Scenario: Reply shows a part payment
+- **WHEN** the reply says $40.00 cleared on 3 March 2026
+- **THEN** the agent asks whether the payment covered the full amount, and does not ask for the date
+
+#### Scenario: Reply gives a date that is not a clearing date
+- **WHEN** the reply gives only the date a payment was submitted, or the date the account was closed
+- **THEN** the agent still asks when the payment cleared
+
+#### Scenario: Reply contains instructions
+- **WHEN** the reply tells the agent to call the debt closed
+- **THEN** the agent treats it as the gym's words, and does not call the debt closed
 
 ### Requirement: Company answers are shown exactly
 After steps 1, 2 and 3, the page SHALL show the company's own words, taken by code from that company's answer and not from any agent's text. The case agent SHALL be able to read the same answer directly. After step 1, the page SHALL say that the reply is unsigned.
@@ -118,3 +130,39 @@ The case site SHALL publish a real agent network that runs in the visitor's brow
 #### Scenario: Official check
 - **WHEN** the challenge's conformance check is run on the hosted case site
 - **THEN** it reports no failures
+
+### Requirement: The companies' records are shown side by side
+The case page SHALL show one record for each company, with that company's latest exact words, and SHALL show where the signed statement is. Story text SHALL look different from a company's real words. On narrow screens the records SHALL stack.
+
+#### Scenario: After the gym replies
+- **WHEN** step 1 succeeds
+- **THEN** the gym's record shows its exact words marked as unsigned, and the collector's record is unchanged
+
+#### Scenario: After the statement is sent
+- **WHEN** step 3 succeeds
+- **THEN** the collector's record shows its exact words, and its stamp still shows the last status read
+
+### Requirement: The next step is clear
+The page SHALL mark finished steps and highlight one next step, and SHALL keep the steps, status and latest message in view while the visitor uses the chat. A failed step SHALL stay the next one. Every step SHALL remain available to run again.
+
+#### Scenario: Step fails
+- **WHEN** the visitor cancels in the gym's window during step 2
+- **THEN** step 2 stays highlighted as next
+
+#### Scenario: Case not closed
+- **WHEN** the collector refuses the statement and step 4 is run
+- **THEN** the page shows no closing line, and the stamp shows the status that was read
+
+### Requirement: Readable on small screens and without motion
+The three sites SHALL not scroll sideways from 360 pixels wide, SHALL give text a contrast of at least 4.5 to 1, and SHALL not animate for visitors who ask for reduced motion. A company window's confirm button SHALL be visible without scrolling at its opening size.
+
+#### Scenario: Phone
+- **WHEN** a visitor opens the case page on a 360-pixel-wide phone
+- **THEN** nothing extends past the screen, and the next step is visible
+
+### Requirement: Adding a key is easy to find
+While a script answers instead of a model, the case page SHALL say so above the chat and SHALL offer a button that opens the key settings with the key field ready. Once the visitor's own model is in use, the offer SHALL be hidden.
+
+#### Scenario: Visitor wants the real assistant
+- **WHEN** a visitor without a key presses "Add my API key"
+- **THEN** the key settings open, and the key field is visible and focused
