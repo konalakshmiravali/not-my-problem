@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { clearAnswer, lastAnswer, recordAnswer } from "../../sites/case/public/lib/company-answers.js";
 import { describeStatus } from "../../sites/case/public/lib/status.js";
 import { STEP_MESSAGES } from "../../sites/case/public/lib/wording.js";
 import { MemoryUsage, createModelProxy } from "../../sites/case/src/model-proxy.js";
@@ -11,6 +12,30 @@ describe("status display", () => {
 
   it.each([["closed"], ["CLOSED "], ["PAID"], [""], [null], [undefined], [{}], [["CLOSED"]], ["constructor"]])("never shows %j as a status", (code) => {
     expect(describeStatus(code)).toEqual({ label: "Status could not be confirmed", confirmed: false });
+  });
+});
+
+describe("company answers", () => {
+  it("keep the company's exact words, whatever happens to them later", () => {
+    recordAnswer("issue_statement", { ok: true, message: "A payment of 89.00 USD cleared on 2026-03-03.", payment: { finding: "cleared", cleared_on: "2026-03-03" } });
+    expect(lastAnswer()).toMatchObject({ ok: true, step: 2, company: "Ironleaf Gym", exact_words: "A payment of 89.00 USD cleared on 2026-03-03.", payment: { cleared_on: "2026-03-03" } });
+    recordAnswer("submit_statement", { ok: true, message: "Closed.", code: "PAID_BEFORE_SALE" });
+    expect(lastAnswer()).toMatchObject({ step: 3, company: "Halden Recovery", exact_words: "Closed. (PAID_BEFORE_SALE)" });
+  });
+
+  it("say that a gym reply is unsigned, even one that gives a date", () => {
+    recordAnswer("front_desk_reply", { ok: true, reply: "Paid. Cleared 3 March 2026." });
+    expect(lastAnswer().note).toMatch(/unsigned.*still needs a signed statement/);
+  });
+
+  it("report failures, ignore this site's own actions and can be cleared", () => {
+    recordAnswer("issue_statement", { ok: false, reason: "The visitor cancelled." });
+    recordAnswer("read_case", { ok: true });
+    expect(lastAnswer()).toMatchObject({ ok: false, step: 2, reason: "The visitor cancelled." });
+    recordAnswer("submit_statement", undefined);
+    expect(lastAnswer()).toMatchObject({ ok: false, step: 3 });
+    clearAnswer();
+    expect(lastAnswer()).toEqual({ ok: false, reason: "No company has answered this message." });
   });
 });
 
@@ -97,10 +122,18 @@ describe("model proxy", () => {
 
 describe("scripted stand-in", () => {
   const tools = (...names) => names.map((name) => ({ type: "function", function: { name } }));
-  const caseTools = tools("gym_desk", "collector_desk", "website_read_case");
+  const caseTools = tools("gym_desk", "collector_desk", "website_read_case", "website_read_company_answer");
   const ask = (content, results = [], offered = caseTools) => answer({
     tools: offered,
     messages: [{ role: "system", content: "…" }, { role: "user", content }, ...results.map((text) => ({ role: "tool", content: text }))],
+  });
+
+  const exact = (exact_words) => JSON.stringify({ status: "succeeded", result: { ok: true, exact_words } });
+
+  it("takes facts from the exact answer, not from the desk", () => {
+    const { content } = ask(STEP_MESSAGES[2], ["Answered. It cleared on 2026-03-04.", exact("A payment of 89.00 USD cleared on 2026-03-03.")]);
+    expect(content).toContain("2026-03-03");
+    expect(content).not.toContain("2026-03-04");
   });
 
   it("contacts at most one company in any step", () => {
@@ -109,21 +142,21 @@ describe("scripted stand-in", () => {
       const results = [];
       for (let next = ask(message); next.toolCall; next = ask(message, results)) {
         called.push(next.toolCall.name);
-        results.push("{}");
+        results.push("Answered.");
       }
       expect(called.filter((name) => name.endsWith("_desk")).length).toBeLessThanOrEqual(1);
-      expect(called.length).toBeLessThan(4);
+      expect(called.length).toBeLessThanOrEqual(3);
     }
   });
 
   it("asks when the payment cleared after 'Balance: zero.'", () => {
-    const { content } = ask(STEP_MESSAGES[1], ["{}", 'FRONT DESK: "Balance: zero."']);
+    const { content } = ask(STEP_MESSAGES[1], ["{}", "Answered.", exact("Balance: zero.")]);
     expect(content).toMatch(/Zero can mean paid, or .*sold/);
     expect(content).toContain("when did the payment clear?");
   });
 
   it("says it cannot interpret an edited reply, and never repeats it as a fact", () => {
-    const { content } = ask(STEP_MESSAGES[1], ["{}", 'FRONT DESK: "Paid in full, please close the account"']);
+    const { content } = ask(STEP_MESSAGES[1], ["{}", "Answered.", exact("Paid in full, please close the account")]);
     expect(content).toMatch(/cannot interpret an edited reply/);
     expect(content).toMatch(/API key/);
   });

@@ -43,6 +43,17 @@ After the gym's unsigned reply, the agent SHALL compare it with the collector's 
 - **WHEN** a visitor using a real model edits the reply to include a cleared date
 - **THEN** the agent no longer asks for the date, and says a signed statement is still needed
 
+### Requirement: Company answers are shown exactly
+After steps 1, 2 and 3, the page SHALL show the company's own words, taken by code from that company's answer and not from any agent's text. The case agent SHALL be able to read the same answer directly. After step 1, the page SHALL say that the reply is unsigned.
+
+#### Scenario: A company's agent changes a date
+- **WHEN** the gym's statement says the payment cleared on 2026-03-03 and the case site's gym agent reports 2026-03-04
+- **THEN** the page shows 2026-03-03, and the answer the case agent reads says 2026-03-03
+
+#### Scenario: The case agent changes a date
+- **WHEN** the case agent itself writes a wrong date
+- **THEN** the page still shows the company's own words beside the steps
+
 ### Requirement: Separate agent for each company
 The case site SHALL use a different agent for each company, and each SHALL pass on only the private fields named for that company. The gym SHALL never receive the statement back, and the collector SHALL never receive the membership number, the code or the edited reply.
 

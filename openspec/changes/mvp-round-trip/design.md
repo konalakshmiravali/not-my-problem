@@ -180,7 +180,15 @@ The buttons send these exact messages, which the mock also uses to recognise a s
 3. "Send my signed statement to the collector."
 4. "What does the collector's record say now?"
 
-All buttons are disabled on press and enabled again when the runtime's Send button leaves its busy state. They sit with the status in a bar that stays in view, and a press scrolls to the chat, because the runtime asks for permission there. After step 2, code checks whether a new statement arrived and, if not, says so. For steps 1 and 3 it checks the runtime's trace for a successful company action. Step 3 checks for a held statement before sending any message. The page also reads the status once on load, so a reload shows the true status.
+All buttons are disabled on press and enabled again when the runtime's Send button leaves its busy state. They sit with the status in a bar that stays in view, and a press scrolls to the chat, because the runtime asks for permission there. After step 2, code checks whether a new statement arrived and, if not, says so. For steps 1 and 3 it checks the company answer it kept (7a). Step 3 checks for a held statement before sending any message. The page also reads the status once on load, so a reload shows the true status.
+
+### 7a. Exact company answers bypass the agents
+
+A company's answer passes through its own agent, the case site's desk for that company and the case agent. In a hosted run on 24 December, a real model at the desk changed 3 March to 4 March. Better instructions make that rarer but cannot rule it out.
+
+Code on the case page therefore keeps each company action's result as it arrives, before any agent reads it. The page shows the exact words under the step buttons. The desk reports only that the company answered, and the case agent reads the exact answer with the local action `read_company_answer`. The kept answer is cleared before each message, so an old one is never reused. It never holds the signed statement, which travels as a private field.
+
+The case agent can still misquote in its own reply. The page's copy stays right when it does.
 
 ### 8. The case site's server relays case creation, requirements and status
 

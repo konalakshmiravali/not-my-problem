@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 import { cloudflareTest } from "@cloudflare/vitest-plugin";
 import { COLLECTOR, GYM } from "./packages/demo-cases/src/companies.js";
@@ -20,15 +21,19 @@ const companies = {
   },
 };
 
+// The build copies this file beside the case page's own modules.
+const alias = [{ find: /^\.\/companies\.js$/, replacement: fileURLToPath(new URL("./packages/demo-cases/src/companies.js", import.meta.url)) }];
+
 const workers = (name, options, include) => ({
   plugins: [cloudflareTest(options)],
+  resolve: { alias },
   test: { name: { label: name, color: "yellow" }, include },
 });
 
 export default defineConfig({
   test: {
     projects: [
-      { test: { name: "unit", include: ["tests/unit/**/*.test.js", "tests/shared/**/*.test.js"], environment: "node", testTimeout: 60_000 } },
+      { resolve: { alias }, test: { name: "unit", include: ["tests/unit/**/*.test.js", "tests/shared/**/*.test.js"], environment: "node", testTimeout: 60_000 } },
       workers("workers", companies, ["tests/shared/**/*.test.js", "tests/workers/**/*.test.js"]),
       {
         test: {

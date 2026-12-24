@@ -44,6 +44,7 @@ This is the only part that uses a real model. It uses your own key and may cost 
 2. Run steps 1 to 4. After step 1, does the agent ask when the payment cleared?
 3. Start a new case and change the gym's reply to "Paid. Cleared 3 March 2026."
 4. Run step 1. The agent should no longer ask for the date, and should still ask for a signed statement.
+5. After each of steps 1 to 3, compare the agent's dates and amounts with the company's exact words under the step buttons.
 
 Write down what it said and how long each step took. If you skip this, record it as untested.
 

@@ -1,10 +1,11 @@
 // A rule-based stand-in for a model. It recognises each agent by its tools and each step
 // by the button's exact message, calls the tool that agent needs, then writes fixed text.
-import { ISSUED, STEP_MESSAGES, explainDecision, explainReply, explainStatement, explainStatus } from "../public/lib/wording.js";
+import { STEP_MESSAGES, explainDecision, explainReply, explainStatement, explainStatus } from "../public/lib/wording.js";
 
 const ASK = "What does the front desk say about the current member's account?";
 const ISSUE = "Please issue a signed payment statement for the current case.";
 const SUBMIT = "Please take the signed statement for the current case.";
+const ANSWERED = "Answered.";
 const UNKNOWN = "No real AI model is answering here. This script only follows the step buttons. To ask your own questions, add your own API key in AI model settings.";
 
 /**
@@ -20,7 +21,7 @@ export function answer({ messages, tools = [] }) {
 
   if (has("gym_desk")) return caseAgent(request, results);
   for (const partner of ["gym_net", "collector_net"]) {
-    if (has(partner)) return results.length ? { content: results.at(-1) } : call(partner, { request });
+    if (has(partner)) return results.length ? { content: reportAnswered(results.at(-1)) } : call(partner, { request });
   }
   if (has("website_issue_statement")) {
     return results.length ? { content: reportAction(results.at(-1)) } : call(request.includes(ISSUE) ? "website_issue_statement" : "website_front_desk_reply");
@@ -31,40 +32,40 @@ export function answer({ messages, tools = [] }) {
   return { content: UNKNOWN };
 }
 
+const DESK_STEPS = {
+  1: { before: ["website_read_case"], desk: "gym_desk", request: ASK, problem: "The gym did not answer.", explain: (words) => explainReply(words) },
+  2: { before: [], desk: "gym_desk", request: ISSUE, problem: "No statement arrived.", explain: (words) => explainStatement(words) },
+  3: { before: [], desk: "collector_desk", request: SUBMIT, problem: "The statement was not submitted.", explain: (words) => explainDecision(words) },
+};
+
 function caseAgent(request, results) {
   const step = Object.keys(STEP_MESSAGES).find((key) => request.trim() === STEP_MESSAGES[key]);
-  const last = results.at(-1);
-  if (step === "1") {
-    if (results.length === 0) return call("website_read_case");
-    if (results.length === 1) return call("gym_desk", { request: ASK });
-    const reply = last.match(/^FRONT DESK: "([\s\S]*)"$/);
-    return { content: reply ? explainReply(reply[1]) : failed("The gym did not answer.", last) };
-  }
-  if (step === "2") {
-    if (!last) return call("gym_desk", { request: ISSUE });
-    return { content: last.startsWith(ISSUED) ? explainStatement(last) : failed("No statement arrived.", last) };
-  }
-  if (step === "3") {
-    if (!last) return call("collector_desk", { request: SUBMIT });
-    const decision = last.match(/^DECISION ([A-Z_]+): ([\s\S]*)$/);
-    return { content: decision ? explainDecision(decision[2], decision[1]) : failed("The statement was not submitted.", last) };
-  }
   if (step === "4") {
-    if (!last) return call("website_read_case");
-    return { content: explainStatus(parse(last)?.result?.status) };
+    return results.length ? { content: explainStatus(parse(results[0])?.result?.status) } : call("website_read_case");
   }
-  return { content: UNKNOWN };
+  if (!step) return { content: UNKNOWN };
+  const { before, desk, request: ask, problem, explain } = DESK_STEPS[step];
+  if (results.length < before.length) return call(before[results.length]);
+  const [report, exact] = results.slice(before.length);
+  if (report === undefined) return call(desk, { request: ask });
+  if (!report.startsWith(ANSWERED)) return { content: failed(problem, report) };
+  if (exact === undefined) return call("website_read_company_answer");
+  const answer = parse(exact)?.result;
+  return { content: answer?.ok ? explain(answer.exact_words) : failed(problem, answer?.reason || "") };
 }
 
-// A company's agent passes on its action's result in a form the case agent above reads.
+// A company's own agent passes on its action's result.
 function reportAction(text) {
   const result = parse(text)?.result;
   if (!result) return text;
-  if (result.ok === false) return result.reason;
-  if (result.reply) return `FRONT DESK: "${result.reply}"`;
-  if (result.code) return `DECISION ${result.code}: ${result.message}`;
+  if (result.ok === false) return `NOT DONE: ${result.reason}`;
   if (result.requirements) return result.requirements.map((one) => one.text).join(" ");
-  return result.message;
+  return `DONE: ${result.reply ?? result.message}`;
+}
+
+// The case site's desk for that company says only whether it answered.
+function reportAnswered(text) {
+  return text.startsWith("DONE: ") ? ANSWERED : text.replace(/^NOT DONE: /, "");
 }
 
 function failed(what, detail) {

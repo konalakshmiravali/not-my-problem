@@ -1,5 +1,6 @@
 import { Assistant } from "./lib/assistant.js";
 import { openCase, readCase, savedCase } from "./lib/case-api.js";
+import { lastAnswer, recordAnswer } from "./lib/company-answers.js";
 import { askGym, getStatement, sendStatement } from "./lib/guided.js";
 import { DEFAULT_SITUATION, SITUATIONS } from "./lib/situations.js";
 import { describeStatus } from "./lib/status.js";
@@ -14,10 +15,9 @@ const RETRY = {
   3: "The collector did not take the statement. You can run step 3 again.",
 };
 const NEXT = {
-  1: "The gym answered without proof of payment. Next: step 2.",
+  1: "This is unsigned, so it is not proof. Next: step 2.",
   2: "The signed statement is held on this page. Next: step 3.",
-  3: "The collector answered. The status above changes only when step 4 reads its record.",
-  4: "",
+  3: "The status above changes only when step 4 reads the collector's record.",
 };
 
 let record = null; // the case, as the collector returned it when the page loaded
@@ -36,6 +36,12 @@ function drawBusy() {
 
 function notice(text) {
   $("#notice").textContent = text;
+}
+
+// Drawn from the company's own answer, so it stays right even when an agent misquotes it.
+function drawAnswer(step) {
+  const { company, exact_words } = lastAnswer();
+  notice(`${company}'s exact words: "${exact_words}" ${NEXT[step]}`);
 }
 
 function heldStatement() {
@@ -93,16 +99,22 @@ function guidedLog(speaker, text) {
 }
 
 const GUIDED = {
-  1: async () => explainReply((await askGym(privateData())).reply),
+  1: async () => {
+    const result = await askGym(privateData());
+    recordAnswer("front_desk_reply", result);
+    return explainReply(result.reply);
+  },
   2: async () => {
     const result = await getStatement(privateData());
+    recordAnswer("issue_statement", result);
     guidedStatement = result.sly_data.payment_statement;
     if (assistant) assistant.statement = guidedStatement;
     return explainStatement(result.message);
   },
   3: async () => {
     const result = await sendStatement({ ...privateData(), payment_statement: heldStatement() });
-    return explainDecision(result.message, result.code);
+    recordAnswer("submit_statement", result);
+    return explainDecision(lastAnswer().exact_words);
   },
   4: async (status) => explainStatus(status),
 };
@@ -139,7 +151,7 @@ async function runStep(step) {
     else if (assistant) worked = await assistant.run(step, STEP_MESSAGES[step]);
     else throw new Error("The assistant could not load. Choose the guided run.");
     if (step === 2) worked = Boolean(heldStatement()) && heldStatement() !== before;
-    if (step !== 4) notice(worked ? NEXT[step] : RETRY[step]);
+    if (step !== 4) worked ? drawAnswer(step) : notice(RETRY[step]);
   } catch (error) {
     notice(error.message);
   } finally {

@@ -2,7 +2,7 @@
 
 For the decision on 27 December 2026. Results are from 24 December, on hosted Cloudflare.
 
-**Where it stands:** go for the path between the three companies. The agent's reasoning is not yet tested with a real model.
+**Where it stands:** go for the path between the three companies. A real model completed the full run, but made two mistakes. Both have a fix that still needs a hosted run with a real model.
 
 ## What the scripted stand-in proved
 
@@ -18,15 +18,32 @@ The first three rows are from the author's computer: see the [report](reports/20
 
 ## What a real model did
 
-Not tested yet. To fill in:
+One run of each test on 24 December, with `openai/gpt-oss-120b` through Groq, before the fixes below.
 
-- After "Balance: zero.", did the agent ask when the payment cleared?
-- After "Paid. Cleared 3 March 2026.", did it stop asking for the date and still want a signed statement?
-- Which model was used, and how long did each step take?
+| Test | Result |
+| --- | --- |
+| Reply "Balance: zero." | Pass. It did not accept zero as proof and listed the clearing date as missing, but asked for "those details" instead of asking when the payment cleared |
+| Reply "Paid. Cleared 3 March 2026." | Fail. It did not ask for the date again, but never said a signed statement is still needed |
+| Full run | The status stayed Unpaid until step 4, then changed to Closed. In step 2 the assistant told the customer 4 March, but the signed statement said 3 March |
+
+Steps 1 and 4 took about 2 to 5 seconds. Steps 2 and 3 took 16 and 20 seconds, including the visitor's clicks.
+
+The wrong date did not affect the signed statement or the collector's decision, because code handles both.
+
+**Fixes made, not yet tried with a real model:**
+
+- The page now shows each company's exact words, taken by code from the company's answer.
+- The assistant reads the same exact answer directly, not through another agent.
+- After step 1, the page always says the reply is unsigned and is not proof.
+- The assistant's instructions now ask the date question directly, and always mention the signed statement.
+
+The assistant can still misquote in its own sentence. The exact words on the page stay right when it does.
 
 ## What these results do not cover
 
+- One run of each test does not show how often a model gets it right.
+- The site's default model, `alibaba/qwen3.8-flash`, has not been tried.
 - The official check skipped its one real-model request, because no key was set.
-- The official check did not contact the gym or the collector. The round trips cover that.
-- The gym and collector have not been put through the official check, and have no chat. The contest rules must say whether they need to pass.
-- The Cloudflare plan in use has not been confirmed as the free one.
+- The gym and collector have not been put through the official check, and have no chat. The contest's first stage judges whether "the Project is a conforming open agentic website". No rule found so far says every site must pass.
+
+The author confirmed that Cloudflare Workers is on the Free plan.

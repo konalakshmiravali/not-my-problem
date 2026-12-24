@@ -1,7 +1,8 @@
 // Runs the runtime's chat: loads it, sends a step's message through the visitor's own
 // message box, and reports what happened.
 
-const PARTNER_ACTIONS = { 1: "website_front_desk_reply", 2: "website_issue_statement", 3: "website_submit_statement" };
+import { clearAnswer, lastAnswer, recordAnswer } from "./company-answers.js";
+
 const GREETING = "I can ask the gym about your payment, get a signed statement and send it to the collector. Use the numbered steps above, one at a time.";
 const START_LIMIT_MS = 5000;
 
@@ -28,7 +29,11 @@ export class Assistant {
     // "New chat" clears the private fields, so set them again before every message. These
     // listeners run before the runtime's own.
     const app = document.querySelector("#agent-app");
-    const prepare = () => { if (!this.running) Object.assign(engine.slyData, this.hooks.privateData()); };
+    const prepare = () => {
+      if (this.running) return;
+      clearAnswer();
+      Object.assign(engine.slyData, this.hooks.privateData());
+    };
     app.addEventListener("click", (event) => { if (event.target === this.sendButton) prepare(); }, true);
     app.addEventListener("keydown", (event) => { if (event.target === this.input && event.key === "Enter") prepare(); }, true);
 
@@ -40,11 +45,16 @@ export class Assistant {
     }).observe(this.sendButton, { attributes: true, attributeFilter: ["class"] });
     this.running = false;
 
-    this.finished = [];
+    // Every action's result passes through here before any agent sees it.
+    const execute = engine.actions.execute.bind(engine.actions);
+    engine.actions.execute = async (...args) => {
+      const receipts = await execute(...args);
+      for (const { action, result } of receipts || []) recordAnswer(action.split("#").at(-1), result);
+      return receipts;
+    };
+
     trace.addEventListener("event", ({ detail }) => {
-      if (detail.phase !== "end") return;
-      if (detail.kind === "tool") this.finished.push(detail);
-      if (detail.kind === "model_call" && detail.status === "error" && !/time limit|timed out|aborted|cancel/i.test(detail.error || "")) this.hooks.onModelFailure();
+      if (detail.phase === "end" && detail.kind === "model_call" && detail.status === "error" && !/time limit|timed out|aborted|cancel/i.test(detail.error || "")) this.hooks.onModelFailure();
     });
   }
 
@@ -62,7 +72,6 @@ export class Assistant {
    * @returns {Promise<boolean>} True when the step's company action succeeded.
    */
   async run(step, message) {
-    this.finished = [];
     const draft = this.input.value;
     this.input.value = message;
     const started = this.#until(true, START_LIMIT_MS);
@@ -70,11 +79,8 @@ export class Assistant {
     if (!(await started)) throw new Error("The assistant did not start. Check AI model settings below, or use the guided run.");
     this.input.value = draft;
     await this.#until(false);
-    const action = PARTNER_ACTIONS[step];
-    if (!action) return true;
-    // Every shared action puts "ok" first in its result, so it is always in the preview.
-    return this.finished.some(({ tool, status, resultPreview = "" }) => tool === action && status !== "error"
-      && resultPreview.includes('"status":"succeeded"') && !resultPreview.includes('"ok":false'));
+    const answer = lastAnswer();
+    return step === 4 || (answer.ok && answer.step === step);
   }
 
   #isRunning() {
