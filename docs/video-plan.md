@@ -1,6 +1,6 @@
 # Video plan
 
-One take of the live case site, about 1 minute 48 seconds long, explained by the author in their own voice.
+A story about one customer, shown on the live case site in about 1 minute 52 seconds and told by the author in their own voice.
 
 ## Contest rules for the video
 
@@ -11,34 +11,53 @@ These come from search results that quote the [official rules](https://cognizant
 - Public on YouTube.
 - No third-party trademarks or copyrighted music without permission.
 
-## The one thing to remember
+## The story
 
-**"Zero didn't mean paid."** Two companies contradict each other, and one changes its record because of the other's proof. Do not lead with signatures, windows or permission cards: other entries already show those.
+One person, Maya, has done nothing wrong and is stuck between two companies. The viewer should feel four things in order:
+
+1. **Unfair.** She paid, and is being chased anyway.
+2. **Stuck.** Each company sends her to the other. Paying twice looks like the easy way out.
+3. **False hope.** "Balance: zero" sounds like the end of it. Her agent sees that it isn't.
+4. **Relief.** The red UNPAID stamp turns to CLOSED.
+
+The product appears only when Maya needs it. Talk about Maya, not features: signatures, private data and permission are each mentioned once, as something that helps her.
+
+**The line to remember: "Zero didn't mean paid."**
 
 ## Script and shots
 
-Say it in your own words. The lines set the length and the order.
+Say it in your own words, as if telling a friend what happened to Maya. The lines set the length and the order.
 
 | Time | On screen | Say |
 | --- | --- | --- |
-| 0:00 to 0:15 | Top of the case page: both records and the red UNPAID stamp. Point at each "Not my problem" line as you say it | She paid her last gym bill on 3 March. A week later, the gym sold her debt anyway. Now a collector wants 89 dollars. The gym says: not my problem. The collector says: not my problem. |
-| 0:15 to 0:29 | Same view. Rest the pointer on the empty statement slip | The gym can prove she paid, but it sold the account. The collector can close it, but it has no proof. She is the only link, so her agent does the work. |
-| 0:29 to 0:52 | Press **step 1**, then **Allow**. Stay on the chat until the agent's reply is readable | Her agent asks the gym, once she allows it. The gym says: "Balance: zero." Sounds settled. But zero could mean she paid, or that the gym sold the debt. So the agent asks: when did the payment clear? |
-| 0:52 to 1:14 | Press **step 2**, **Allow**, then open the gym's window. Confirm there. Point at the exact words in the step bar | The gym opens its own window to check it's her. Then it signs what its records show: cleared on 3 March, before the sale. That signed statement stays private. The AI model never sees it. |
-| 1:14 to 1:30 | Press **step 3**, **Allow**, then open the collector's window. Send | Now it goes to the collector. The collector's own code checks the signature and applies its published rules. The AI explains. It never decides. |
-| 1:30 to 1:40 | Press **step 4**. Hold on the stamp as it turns to CLOSED | And only a fresh read of the collector's record counts. Closed. Zero didn't mean paid. The signed date closed it. |
-| 1:40 to 1:48 | Stay on both records and the closing line | Three separate websites, no shared database, and a customer who only had to explain once. |
+| 0:00 to 0:14 | Opening card: a receipt marked "Paid $89.00, 3 March". A letter slides over it: "Halden Recovery. You owe $89.00" | Maya left her gym and paid her last bill. 89 dollars. Done. Then a letter arrives, from a company she has never heard of. It says she still owes 89 dollars. |
+| 0:14 to 0:28 | Case page: both records. Point at each "Not my problem" line | She asks the gym. "Not my problem. We sold the account." She asks the collector. "Not my problem. Our file says you owe." Nobody is lying. Nobody will help. |
+| 0:28 to 0:40 | Same view. Rest on the red UNPAID stamp | The easy way out is to pay twice. And she's not alone: being chased for money you don't owe is America's most common debt collection complaint. |
+| 0:40 to 1:02 | Press **step 1**, then **Allow**. Stay on the chat until the agent's reply is readable | So Maya hands it to her agent. It asks the gym, and the gym says: "Balance: zero." For a second, it sounds like it's over. But zero could also mean the gym sold her debt. Her agent catches that, and asks: when did the payment clear? |
+| 1:02 to 1:20 | Press **step 2**, **Allow**, then open the gym's window. Confirm there. Point at the exact words in the step bar | Now the gym has to check its records and sign its name to the answer. 3 March. A week before the sale. Maya finally has proof, not a promise. |
+| 1:20 to 1:34 | Press **step 3**, **Allow**, then open the collector's window. Send | Her agent takes it to the collector. The collector doesn't have to trust Maya, or an AI. Its own code checks the gym's signature. |
+| 1:34 to 1:43 | Press **step 4**. Hold on the stamp as it turns to CLOSED. **Stop talking for a second** | Closed. Zero didn't mean paid. The signed date closed it. |
+| 1:43 to 1:52 | Stay on both records and the closing line | Two companies said "not my problem". Maya's agent got them to agree, and she didn't pay twice. |
 
-If the repository is public by then, you can end instead with: "Three separate websites, and a payment statement format anyone can reuse."
+### Make it feel real
+
+- **Use a true opening if you have one.** If this happened to you or someone you know, start with that one sentence: "This happened to my sister." Say it only if it is true.
+- **Slow down twice:** after "Nobody will help", and when the stamp changes.
+- **Keep Maya honest.** She and both companies are made up. The opening card says "A made-up story about a real problem", and the page carries its own demo label.
+
+### Where the real-world claim comes from
+
+"Attempts to collect debt not owed" was the most frequent debt collection complaint to the US Consumer Financial Protection Bureau in 2025, according to [a summary of its December 2026 report](https://natlawreview.com/article/cfpb-releases-2026-fdcpa-annual-report-complaints-remain-high-bureaus-debt). Check it against the report itself before recording. A news example: a gym member who [said she had already paid was still sent to collections](https://fox17online.com/2017/06/19/problem-solved-another-ex-gym-member-refunded-plus-other-helpful-resources). Put both links in the Devpost description, not in the video.
 
 ## Before recording
 
-1. **Use a real model.** The scripted answers show a "MOCK LLM" label, and the agent's question is the point of the video. Prefer `openai/gpt-oss-120b`, which scored 19 of 20, or the site's default model if it passes the test below.
-2. **Add the key before you start recording, and never open the settings on camera.** They show provider names and your saved setup.
-3. Use a new Chrome window with no other tabs, no bookmarks bar and no extensions showing. Turn notifications off.
-4. Keep zoom at 100%, and make the window big enough to show both records and the step bar together.
-5. Press **Start a new case** with "Paid before the sale", and leave the gym's reply as "Balance: zero."
-6. Rehearse twice with the scripted answers, which are free, before adding the key. **Rehearse in another Chrome profile**, so the real one stays ready.
+1. **Make the opening card.** It is a local page used only for the recording, in the same paper style, and not part of the sites.
+2. **Use a real model.** The scripted answers show a "MOCK LLM" label, and the agent's question is the point of the video. Prefer `openai/gpt-oss-120b`, which scored 19 of 20, or the site's default model if it passes the test below.
+3. **Add the key before you start recording, and never open the settings on camera.** They show provider names and your saved setup.
+4. Use a new Chrome window with no other tabs, no bookmarks bar and no extensions showing. Turn notifications off.
+5. Keep zoom at 100%, and make the window big enough to show both records and the step bar together.
+6. Press **Start a new case** with "Paid before the sale", and leave the gym's reply as "Balance: zero."
+7. Rehearse twice with the scripted answers, which are free, before adding the key. **Rehearse in another Chrome profile**, so the real one stays ready.
 
 ## Recording on a Mac
 
@@ -50,7 +69,7 @@ If the repository is public by then, you can end instead with: "Three separate w
 
 ## Check the video
 
-- [ ] Under two minutes. Aim for 1:48 or less
+- [ ] Under two minutes. Aim for 1:52 or less
 - [ ] No key, email address, other tab, provider logo or music
 - [ ] The gym's reply, the agent's question and the stamp changing can all be read on a phone
 - [ ] Your voice is clear, and English captions are corrected on YouTube
