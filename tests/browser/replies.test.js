@@ -90,6 +90,13 @@ describe("the reply evaluation, with a fake provider", () => {
     expect(verdict(second.data)).toMatchObject({ state: "practice", passed: 8 });
   });
 
+  it("does not try again on a daily limit, and leaves the account name out", async () => {
+    const { data } = await run(fake({ refuse: () => refusal(429, "Limit reached for org_madeup123 on requests per day") }));
+    expect(data.unanswered[1]).toMatch(/requests per day/);
+    expect(waits).toEqual([]);
+    expect((await saved()) + lines.join("\n")).not.toContain("org_madeup123");
+  });
+
   it("stops at once when the key is refused, and tells a model's bad tool call apart", async () => {
     const seen = [];
     const { data } = await run(fake({ seen, refuse: () => refusal(401, `Invalid key ${KEY}`) }));

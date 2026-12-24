@@ -53,7 +53,7 @@ npm run eval:replies -- --set scored
 ```
 
 - **Passing:** at least 18 of 20, and you confirm that no answer calls the debt closed. The command prints how to confirm.
-- **Time:** about 25 minutes for the scored set. The pace suits Groq's free plan. On a paid plan, raise it with `--tokens-per-minute`.
+- **Time:** about 25 minutes for the scored set on a paid plan at the default pace. Raise it with `--tokens-per-minute`. Groq's free plan allowed 100 requests a day on 24 December 2026, which is about 12 replies, so there the scored set takes two days.
 - **Stopped by a limit:** run the same command later. It continues with the replies that have no answer.
 - **Another model:** use `--provider otari` for the site's default model, or `--model NAME`.
 - **Hosted sites:** add `--subdomain YOUR-SUBDOMAIN`. Otherwise it tests a local build.

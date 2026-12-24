@@ -4,7 +4,7 @@
 
 - Step 1 is the only step where the model's reading of free text matters. Code decides the rest.
 - One press of step 1 makes 8 model requests with about 30,000 characters of input, measured on the local build. That is about 8,000 tokens.
-- Third-party pages list Groq's free plan for `openai/gpt-oss-120b` at 8,000 tokens a minute and 200,000 a day, with either 100 or 1,000 requests a day. The author's Groq limits page is the authority.
+- Groq's free plan allows 100 requests a day for `openai/gpt-oss-120b`, read from its reply on 24 December 2026. That is about 12 replies. Third-party pages list 8,000 tokens a minute.
 - The cloud session cannot reach `api.groq.com` today.
 
 ## Goals / Non-Goals

@@ -36,7 +36,8 @@ const sleepFor = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  */
 export async function runReplies({ browser, origins, set, provider, model, key, root, code, site, tokensPerMinute = 7000, log = console.log, agree = async () => true, sleep = sleepFor, prepare, address }) {
   if (!key) throw new Error("No model key was given.");
-  const clean = (text) => String(text).split(key).join("[key removed]");
+  // Providers name the account in their errors, which do not belong in a shared report.
+  const clean = (text) => String(text).split(key).join("[key removed]").replace(/\borg[_-]\w+/g, "[account removed]");
   const say = (line) => log(clean(line));
   const requirements = await readJson(`${origins.case}/api/requirements`).then((body) => body.requirements);
   const about = { set, provider: provider.name, router: provider.router, model, site, agents: await agentsHash(origins, requirements) };
@@ -55,7 +56,7 @@ export async function runReplies({ browser, origins, set, provider, model, key, 
   for (const [index, item] of left.entries()) {
     const start = Date.now();
     let outcome = await ask(item);
-    if (outcome.refused) {
+    if (outcome.refused && !outcome.daily) {
       say(`Reply ${item.id}: the provider's limit was reached. Trying once more after a pause.`);
       await sleep(REFUSAL_PAUSE_MS);
       outcome = await ask(item);
@@ -116,7 +117,7 @@ export async function runReplies({ browser, origins, set, provider, model, key, 
       const malformed = bad?.httpStatus === 400 && /tool_use_failed/.test(bad.responseText || "");
       if (bad && !malformed) {
         const stop = [400, 401, 402, 403, 404].includes(bad.httpStatus);
-        return { tokens, stop, refused: [413, 429].includes(bad.httpStatus), reason: clean(bad.error || "A model request did not finish.") };
+        return { tokens, stop, refused: [413, 429].includes(bad.httpStatus), daily: /per day/i.test(bad.responseText || ""), reason: clean(bad.error || "A model request did not finish.") };
       }
       const answer = clean(malformed ? "" : await visitor.lastReply());
       const checked = checkAnswer({ answer, reply, expected, requirements, record });
