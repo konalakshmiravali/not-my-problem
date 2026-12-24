@@ -11,45 +11,62 @@
     <script type="module" src="app.js"></script>
   </head>
   <body>
-    <header>Not My Problem</header>
+    <header>
+      <span class="wordmark">Not My Problem</span>
+      <span class="case-tag">Case <span id="case-number">…</span></span>
+    </header>
     <main>
-      <h1>She paid. Then the gym sold the debt.</h1>
-      <p>Get proof from the gym, and take it to the collector. All companies, people and records here are made up.</p>
-
-      <section class="card" aria-labelledby="case-heading">
-        <h2 id="case-heading">The case</h2>
-        <dl class="facts">
-          <dt>Case number</dt><dd id="case-number">…</dd>
-          <dt>Debt claimed</dt><dd id="debt">…</dd>
-          <dt>Sold on</dt><dd id="sold">…</dd>
-          <dt>Signed statement</dt><dd id="held">None yet</dd>
-        </dl>
-        <label for="situation">Made-up situation</label>
-        <div class="buttons">
-          <select id="situation" autocomplete="off"></select>
-          <button id="new-case" type="button" class="secondary">Start a new case</button>
-        </div>
+      <section class="opening">
+        <h1 id="headline">She paid. Then the gym sold the debt.</h1>
+        <p>The gym sold her account with an old file that still said unpaid. The buyer resold it to Halden Recovery, a collector that has never dealt with the gym. She is the only link between them.</p>
+        <p class="demo-note"><strong>Demo.</strong> Every company, person and record here is made up. <span id="story-note"></span></p>
       </section>
 
-      <section class="card" aria-labelledby="steps-heading">
-        <h2 id="steps-heading">Before you start</h2>
-        <label for="gym-reply">What the gym's front desk will say (edit it if you like)</label>
-        <textarea id="gym-reply" maxlength="280" rows="2" cols="60" autocomplete="off"></textarea>
-        <fieldset>
-          <legend>Who runs the steps</legend>
-          <label><input type="radio" name="mode" id="mode-assistant" value="assistant" autocomplete="off" checked> The assistant below</label>
-          <label><input type="radio" name="mode" id="mode-guided" value="guided" autocomplete="off"> Guided run: prewritten wording, no AI</label>
-        </fieldset>
-      </section>
+      <div id="records" class="records">
+        <section class="record gym" aria-labelledby="gym-heading">
+          <h2 id="gym-heading">Ironleaf Gym</h2>
+          <p class="stance">“Not my problem. We sold the account.”</p>
+          <label for="gym-reply">When asked, its front desk will say</label>
+          <textarea id="gym-reply" maxlength="280" rows="2" autocomplete="off" aria-describedby="gym-reply-hint"></textarea>
+          <p id="gym-reply-hint" class="hint">Change this to test the assistant. No wording can close the account.</p>
+          <div id="gym-words" class="words" hidden>
+            <span class="tag"></span>
+            <blockquote></blockquote>
+          </div>
+        </section>
 
-      <section class="card step-bar" aria-label="Run the steps">
-        <p>Status at Halden Recovery: <strong id="status" role="status" data-status="UNKNOWN">Reading…</strong> <span id="status-time" class="hint"></span></p>
-        <div class="buttons">
-          <button type="button" data-step="1" disabled>1. Ask Ironleaf Gym</button>
-          <button type="button" data-step="2" disabled>2. Get its signed statement</button>
-          <button type="button" data-step="3" disabled>3. Send it to Halden Recovery</button>
-          <button type="button" data-step="4" disabled>4. Read the collector's record</button>
+        <div class="slip" data-state="none">
+          <span class="slip-title">Signed statement</span>
+          <span id="held">None yet</span>
         </div>
+
+        <section class="record collector" aria-labelledby="collector-heading">
+          <h2 id="collector-heading">Halden Recovery</h2>
+          <p class="stance">“Not my problem. Our file says you owe <span id="owed">it</span>.”</p>
+          <dl class="facts">
+            <dt>Debt claimed</dt><dd id="debt">…</dd>
+            <dt>Sold on</dt><dd id="sold">…</dd>
+          </dl>
+          <div class="stamp-row">
+            <strong id="status" class="stamp" role="status" data-status="UNKNOWN">Reading…</strong>
+            <span id="status-time" class="hint"></span>
+          </div>
+          <div id="collector-words" class="words" hidden>
+            <span class="tag"></span>
+            <blockquote></blockquote>
+          </div>
+        </section>
+      </div>
+      <p id="ending" role="status" hidden></p>
+
+      <section class="step-bar" aria-label="Run the steps">
+        <p class="bar-status">Halden Recovery's record: <strong id="bar-status">…</strong></p>
+        <ol class="steps">
+          <li><button type="button" data-step="1" disabled><span class="number">1</span><span class="label">Ask Ironleaf Gym</span></button></li>
+          <li><button type="button" data-step="2" disabled><span class="number">2</span><span class="label">Get its signed statement</span></button></li>
+          <li><button type="button" data-step="3" disabled><span class="number">3</span><span class="label">Send it to Halden Recovery</span></button></li>
+          <li><button type="button" data-step="4" disabled><span class="number">4</span><span class="label">Read the collector's record</span></button></li>
+        </ol>
         <p id="notice" role="status"></p>
         <div id="model-help" class="help" hidden>
           <p>The AI model could not answer. You can add your own API key, or continue without AI.</p>
@@ -67,10 +84,9 @@
       </section>
 
       <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
-        <h2 id="assistant-heading">The assistant</h2>
-        <p>It asks one company at a time, and only after you agree. Until you add a key, a labelled script answers instead of a real model. AI can misquote: each company's exact words appear under the step buttons.</p>
-        <p class="assistant-note">With your own key, your messages and this page's case data go to the provider you choose in the settings below.</p>
-        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, it could not load. You can still use the guided run.</p>
+        <h2 id="assistant-heading">Her assistant</h2>
+        <p>It asks one company at a time, and only after you agree. Until you add a key, a labelled script answers instead of a real model. AI can misquote, so each company's exact words also appear on its record above.</p>
+        <p id="assistant-status" class="hint" role="status">Connecting the assistant… If this message stays, it could not load. You can still use the guided run.</p>
         <div id="agent-app">
           <div data-ns-slot="header"></div>
           <div class="assistant-panels">
@@ -79,6 +95,21 @@
           </div>
           <div data-ns-slot="settings"></div>
         </div>
+        <p class="hint">With your own key, your messages and this page's case data go to the provider you choose in the settings above.</p>
+      </section>
+
+      <section class="card" aria-labelledby="story-heading">
+        <h2 id="story-heading">Change the story</h2>
+        <label for="situation">What really happened</label>
+        <div class="buttons">
+          <select id="situation" autocomplete="off"></select>
+          <button id="new-case" type="button" class="secondary">Start a new case</button>
+        </div>
+        <fieldset>
+          <legend>Who runs the steps</legend>
+          <label><input type="radio" name="mode" id="mode-assistant" value="assistant" autocomplete="off" checked> The assistant</label>
+          <label><input type="radio" name="mode" id="mode-guided" value="guided" autocomplete="off"> Guided run: prewritten wording, no AI</label>
+        </fieldset>
       </section>
     </main>
   </body>

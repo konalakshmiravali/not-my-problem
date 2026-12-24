@@ -26,12 +26,38 @@ let assistant = null;
 let guidedStatement = null;
 let busy = true;
 let turnRunning = false;
+let gymReply = null; // what the gym's front desk said on this page
+const done = new Set(); // the steps that succeeded
 
 function drawBusy() {
   const blocked = busy || turnRunning;
   for (const button of stepButtons) button.disabled = blocked || !record;
   $("#new-case").disabled = blocked;
   document.body.dataset.ready = String(!blocked);
+  drawSteps();
+}
+
+// The next step follows from what has happened, so "New chat" or a new statement moves
+// it back as needed.
+function drawSteps() {
+  const held = Boolean(heldStatement());
+  const finished = { 1: done.has(1) || held, 2: held || done.has(3), 3: done.has(3), 4: done.has(4) };
+  const next = done.has(4) ? null : [1, 2, 3, 4].find((step) => !finished[step]);
+  for (const button of stepButtons) {
+    const step = Number(button.dataset.step);
+    button.dataset.state = step === next ? "next" : finished[step] ? "done" : "later";
+    if (step === next) button.setAttribute("aria-current", "step");
+    else button.removeAttribute("aria-current");
+    button.title = finished[step] ? "Done. You can run it again." : "";
+  }
+}
+
+function finish(step) {
+  // Another statement or submission makes the later steps worth running again.
+  if (step === 2) done.delete(3);
+  if (step === 2 || step === 3) done.delete(4);
+  // Reading the record early does not finish the case.
+  if (step !== 4 || done.has(3)) done.add(step);
 }
 
 function notice(text) {
@@ -44,19 +70,48 @@ function drawAnswer(step) {
   notice(`${company}'s exact words: "${exact_words}" ${NEXT[step]}`);
 }
 
+const WORDS = {
+  1: ["#gym-words", "unsigned", "Unsigned reply"],
+  2: ["#gym-words", "signed", "Signed statement"],
+  3: ["#collector-words", "decision", "Decision"],
+};
+
+// Puts a company's latest words on its record.
+function drawWords() {
+  const { ok, step, exact_words } = lastAnswer();
+  if (!ok) return;
+  if (step === 1) gymReply = exact_words;
+  const [place, kind, label] = WORDS[step];
+  const box = $(place);
+  box.querySelector(".tag").textContent = label;
+  box.querySelector(".tag").dataset.kind = kind;
+  box.querySelector("blockquote").textContent = exact_words;
+  box.hidden = false;
+}
+
 function heldStatement() {
   return assistant ? assistant.statement : guidedStatement;
 }
 
 function drawHeld() {
-  $("#held").textContent = heldStatement() ? "Held privately on this page" : "None yet";
+  const state = !heldStatement() ? "none" : done.has(3) ? "sent" : "held";
+  $("#held").textContent = { none: "None yet", held: "Held privately on this page", sent: "Sent to Halden Recovery" }[state];
+  $(".slip").dataset.state = state;
+  drawSteps();
 }
 
 // The only code that draws the account status.
 function drawStatus(code) {
   const { label, confirmed } = describeStatus(code);
-  $("#status").textContent = label;
-  $("#status").dataset.status = confirmed ? code : "UNKNOWN";
+  const stamp = $("#status");
+  const changed = confirmed && stamp.dataset.status !== "UNKNOWN" && stamp.dataset.status !== code;
+  for (const place of [stamp, $("#bar-status")]) {
+    place.textContent = label;
+    place.dataset.status = confirmed ? code : "UNKNOWN";
+  }
+  stamp.classList.toggle("stamped", changed);
+  $("#ending").textContent = `${gymReply === DEFAULT_REPLY ? "Zero didn't mean paid. " : ""}The signed date closed it.`;
+  $("#ending").hidden = code !== "CLOSED";
   $("#status-time").textContent = confirmed ? `Read from the collector's record at ${new Date().toLocaleTimeString()}` : "";
 }
 
@@ -64,6 +119,7 @@ function drawCase() {
   $("#case-number").textContent = record?.case_number || "None";
   if (!record) return;
   const { debt } = record;
+  $("#owed").textContent = new Intl.NumberFormat("en-US", { style: "currency", currency: debt.currency }).format(debt.amount_minor / 100);
   $("#debt").textContent = `${(debt.amount_minor / 100).toFixed(2)} ${debt.currency} from ${debt.original_creditor}, account ${debt.account_reference}`;
   $("#sold").textContent = debt.sold_on;
 }
@@ -123,6 +179,7 @@ async function runGuided(step, status) {
   guidedLog("You (prewritten)", STEP_MESSAGES[step]);
   try {
     guidedLog("Guide (prewritten, no AI)", await GUIDED[step](status));
+    if (step !== 4) drawWords();
     return true;
   } catch (error) {
     guidedLog("Guide (prewritten, no AI)", `That did not finish. ${error.message}`);
@@ -144,14 +201,17 @@ async function runStep(step) {
     const status = step === 4 ? await readStatus() : null;
     if (step === 4 && !status) notice("The status could not be confirmed. You can run step 4 again.");
     const before = heldStatement();
-    // The runtime asks for permission in the chat, so bring it into view.
-    if (assistant && step !== 4) $("#agent-app").scrollIntoView({ block: "start" });
+    // The runtime asks for permission in the chat, so bring it into view. Step 4 changes
+    // the stamp instead.
+    if (step === 4) $(".stamp-row").scrollIntoView({ block: "center" });
+    else if (assistant && !guidedMode()) $("#agent-app").scrollIntoView({ block: "start" });
     let worked;
     if (guidedMode()) worked = await runGuided(step, status);
     else if (assistant) worked = await assistant.run(step, STEP_MESSAGES[step]);
     else throw new Error("The assistant could not load. Choose the guided run.");
     if (step === 2) worked = Boolean(heldStatement()) && heldStatement() !== before;
     if (step !== 4) worked ? drawAnswer(step) : notice(RETRY[step]);
+    if (step === 4 ? status : worked) finish(step);
   } catch (error) {
     notice(error.message);
   } finally {
@@ -183,6 +243,9 @@ async function loadCase() {
     record = (saved && await readCase(saved.caseNumber)) || await openCase(situation);
     drawCase();
     drawStatus(record.status);
+    // A decided case needs no more steps after a reload.
+    if (record.status !== "UNPAID") for (const step of [1, 2, 3, 4]) done.add(step);
+    drawStory();
   } catch (error) {
     drawCase();
     drawStatus(null);
@@ -193,7 +256,7 @@ async function loadCase() {
 async function loadAssistant() {
   const loading = new Assistant({
     privateData: () => (record ? privateData() : {}),
-    onBusy: (running) => { turnRunning = running; drawBusy(); drawHeld(); },
+    onBusy: (running) => { turnRunning = running; drawWords(); drawBusy(); drawHeld(); },
     onModelFailure: () => { $("#model-help").hidden = false; },
   });
   try {
@@ -206,6 +269,13 @@ async function loadAssistant() {
     $("#assistant-status").textContent = "The assistant could not load. You can still use the guided run.";
     $("#model-help").hidden = false;
   }
+}
+
+// The story she tells depends on what really happened.
+function drawStory() {
+  if (situation === DEFAULT_SITUATION) return;
+  $("#headline").textContent = "She says she paid. Then the gym sold the debt.";
+  $("#story-note").textContent = `This story: ${SITUATIONS.find((one) => one.id === situation).label.toLowerCase()}.`;
 }
 
 function drawMode() {
@@ -224,6 +294,10 @@ $("#use-key").addEventListener("click", () => {
   if (settings) settings.open = true;
   document.querySelector("#agent-app input[type=password]")?.focus();
 });
+// The chat fills the space the step bar leaves.
+new ResizeObserver(([bar]) => {
+  document.documentElement.style.setProperty("--bar", `${Math.ceil(bar.borderBoxSize[0].blockSize)}px`);
+}).observe($(".step-bar"));
 drawBusy();
 drawMode();
 await Promise.all([loadCase(), loadAssistant()]);
