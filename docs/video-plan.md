@@ -1,6 +1,6 @@
 # Video plan
 
-A story about one customer, shown on the live case site in about a minute and a half. The footage, zooms, captions and sound are produced by scripts. The voice must be the author's.
+A story about one customer, shown on the live case site in about one minute and forty seconds. The footage, zooms, captions and sound are produced by scripts. The voice must be the author's.
 
 ## Contest rules for the video
 
@@ -13,43 +13,42 @@ These come from search results that quote the [official rules](https://cognizant
 
 ## The story
 
-One person, Maya, has done nothing wrong and is stuck between two companies. The viewer should feel four things in order:
+**The message for judges:** connecting an AI to two companies isn't enough, because they still don't trust each other. One company's agent gives proof that the other can check, so the customer isn't stuck in the middle.
 
-1. **Unfair.** She paid, and is being chased anyway.
-2. **Stuck.** Each company sends her to the other. Paying twice looks like the easy way out.
-3. **False hope.** "Balance: zero" sounds like the end of it. Her agent sees that it isn't.
-4. **Relief.** The red UNPAID stamp turns to CLOSED.
+1. **Stuck.** Maya paid, and is being chased anyway. Each company says it isn't their problem.
+2. **Three websites.** The gym and the collector each publish an agent on their own site. The video shows all three.
+3. **False hope.** "Balance: zero" sounds like the end of it. Her assistant sees that it isn't.
+4. **Proof.** The gym's own server signs the date. The collector's own server checks the signature. These are the two biggest moments.
+5. **Relief.** The red UNPAID stamp turns to CLOSED.
 
-The product appears only when Maya needs it. Talk about Maya, not features: signatures, private data and permission are each mentioned once, as something that helps her.
-
-**The line to remember: "Zero didn't mean paid."**
+Do not say that ChatGPT could never connect to companies like these. It could, if they offered something to connect to.
 
 ## Your lines
 
-Change any line to how you would say it. It is your explanation, so it should be your words. If you do, change `docs/video/script.json` too, so the captions match.
+Change any line to how you would say it. It is your explanation, so it should be your words. If you do, change `docs/video/script.json` too, so the captions match. Every line should make sense to someone who cannot see the screen, and should say who is speaking.
 
-1. Maya left her gym and paid her last bill. $89. Done.
-2. Then a letter arrives, from a company she has never heard of. It says she still owes $89.
-3. She asks the gym. “Not my problem. We sold the account.”
-4. She asks the collector. “Not my problem. Our file says you owe.”
-5. Nobody is lying. Nobody will help.
-6. The easy way out is to pay twice. And she's not alone. Being chased for money you don't owe is America's most common debt collection complaint.
-7. So Maya hands it to her agent.
-8. It asks the gym, and the gym says: “Balance: zero.” For a second, it sounds like it's over.
-9. But zero could also mean the gym sold her debt. Her agent catches that, and asks: when did the payment clear?
-10. Now the gym has to check its records and sign its name to the answer.
-11. 3 March. A week before the sale. Maya finally has proof, not a promise.
-12. Her agent takes it to the collector.
-13. The collector doesn't have to trust Maya, or an AI. Its own code checks the gym's signature.
-14. Closed.
-15. Zero didn't mean paid. The signed date closed it.
-16. Two companies said “not my problem”. Maya's agent got them to agree. And she didn't pay twice.
+1. Maya left her gym and paid her last bill, $89.
+2. Then a debt collector she had never heard of said she still owed it.
+3. The gym told her it wasn't their problem, because they had sold her account.
+4. The collector told her it wasn't their problem either, because their file said she hadn't paid.
+5. And Maya is not alone. Being chased for money they don't owe is the top complaint Americans make about debt collectors.
+6. On the open agentic web, a company can publish its own AI agent on its own website. So we built three sites. One for the gym, one for the collector, and one for Maya.
+7. Maya's assistant goes to the gym's website, and asks the gym's agent about her account.
+8. The gym's agent answers that her balance is zero.
+9. That sounds like good news, but it could just mean the gym sold her debt. So her assistant raises the question that matters. When did her payment clear?
+10. Now the gym's own server checks its records, and signs the answer.
+11. Her payment cleared on 3 March, a week before the gym sold her account.
+12. Her assistant takes that signed proof to the collector's agent, on the collector's website.
+13. The collector doesn't have to trust Maya, or any AI. Its own server checks the gym's signature and the dates.
+14. And the debt is closed.
+15. A zero balance never proved that Maya had paid. The signed date did.
+16. Two companies that don't trust each other settled it through their agents, with proof. And Maya didn't pay twice.
 
 ### Make it feel real
 
 - **Use a true opening if you have one.** If this happened to you or someone you know, start with that one sentence: "This happened to my sister." Say it only if it is true.
 - **Do not show a receipt.** If Maya had one, a judge would ask why she doesn't send it. She knows she paid, but only the gym's signed record is proof the collector can check.
-- **Keep Maya honest.** She and both companies are made up. The opening card says "A made-up story about a real problem", and the page carries its own demo label.
+- **Keep Maya honest.** She and both companies are made up. The first scenes say "A made-up story about a real problem", and the page carries its own demo label.
 
 ### Where the real-world claim comes from
 
@@ -60,7 +59,7 @@ Change any line to how you would say it. It is your explanation, so it should be
 1. Sit in a quiet room with soft furnishings, about a hand's width from the microphone. A phone's voice recorder is fine.
 2. Read all 16 lines in one recording. **Leave two seconds of silence between lines, and none that long inside a line.**
 3. If you slip, stop, and record again. You can also record one line alone, named by its number, such as `06.m4a`.
-4. Talk as if telling a friend. Slow down at line 5, and leave line 14 alone: just "Closed."
+4. Talk as if telling a friend. Slow down at line 9, and leave a moment before line 14.
 
 ## How the video is made
 
@@ -69,7 +68,7 @@ The audio comes first and sets the clock, so the pictures always follow the word
 | Step | Script | What it does |
 | --- | --- | --- |
 | 1 | `docs/video/voice.py` | Splits the recording into lines, evens the loudness, and times the captions. Lines without a recording get a draft voice |
-| 2 | `docs/video/capture.mjs` | Runs the opening card and the live site in a real Chrome window, in time with the audio. It marks loading waits to cut |
+| 2 | `docs/video/capture.mjs` | Runs the story scenes and the live sites in a real Chrome window, in time with the audio. It marks loading waits to cut |
 | 3 | `docs/video/render.py` | Cuts the waits, then adds zooms, the pointer, captions, two quiet sound effects and even loudness |
 
 - Only loading waits are cut. What a company or the agent says is never sped up or changed.

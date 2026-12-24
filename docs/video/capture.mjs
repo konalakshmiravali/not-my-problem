@@ -1,11 +1,12 @@
-// Step 2. Records the opening card and the live case site in a real Chrome window, in time
+// Step 2. Records the story scenes and the live case site in a real Chrome window, in time
 // with the narration. Needs Linux with Xvfb, openbox and ffmpeg.
 //
 //   node docs/video/capture.mjs OUT
 //
 // The audio sets the clock. Loading waits are marked and cut out later, so the footage
 // always lines up with the words. NMP_MODEL_KEY (with NMP_MODEL and NMP_ROUTER) runs a real
-// model. The key is added before recording starts and never appears in the footage.
+// model. The key is added before recording starts and never appears in the footage. NMP_SITE
+// rehearses on another copy of the case site.
 import { spawn } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -15,7 +16,7 @@ import { chromium } from "playwright-core";
 import { CHROME, Visitor } from "../../scripts/lib/visitor.js";
 
 const OUT = path.resolve(process.argv[2]);
-const SITE = "https://nmp-case.konalakshmiravali.workers.dev/";
+const SITE = process.env.NMP_SITE || "https://nmp-case.konalakshmiravali.workers.dev/";
 const SCREEN = { width: 1600, height: 800, scale: 2 };
 const DISPLAY = ":77";
 const { lines, length } = JSON.parse(await readFile(path.join(OUT, "timeline.json"), "utf8"));
@@ -96,7 +97,19 @@ try {
     const problem = await visitor.useModel({ key, model, router });
     if (problem) throw new Error(`The model was not used: ${problem}`);
   }
+  const { ORIGINS } = await page.evaluate(() => import("/origins.js"));
+  const sites = {};
+  for (const [name, origin] of Object.entries(ORIGINS)) {
+    const camera = await context.newPage();
+    const session = await context.newCDPSession(camera);
+    await session.send("Emulation.setDeviceMetricsOverride", { width: 500, height: 563, deviceScaleFactor: 3, mobile: false });
+    await camera.goto(origin, { waitUntil: "networkidle" });
+    const { data } = await session.send("Page.captureScreenshot", { format: "png" });
+    sites[name] = { address: new URL(origin).host, picture: `data:image/png;base64,${data}` };
+    await camera.close();
+  }
   await page.goto(pathToFileURL(path.resolve("docs/video/opening.html")).href);
+  await page.evaluate((pictures) => window.showSites(pictures), sites);
   await sleep(500);
 
   const recorder = run("ffmpeg", ["-y", "-hide_banner", "-f", "x11grab", "-framerate", "30", "-video_size", `${SCREEN.width * SCREEN.scale}x${SCREEN.height * SCREEN.scale}`, "-draw_mouse", "0", "-i", DISPLAY, "-c:v", "libx264", "-preset", "ultrafast", "-crf", "12", "-pix_fmt", "yuv420p", path.join(OUT, "capture.mkv")], ["pipe", "ignore", "pipe"]);
@@ -110,59 +123,51 @@ try {
   const card = await place(page, "body");
   look({ x: card.x + card.w / 2 - card.h, y: card.y, w: card.h * 2, h: card.h }, { pad: 0, ease: 0 });
 
-  await at(caption("02", 0) + 0.55);
-  log.sounds.push({ at: now(), name: "paper" });
-  await page.keyboard.press("Space");
-  await at(line("02").end + 0.45);
-  await page.keyboard.press("Space");
+  const scene = async (number, moment, sound) => {
+    await at(moment);
+    if (sound) log.sounds.push({ at: now(), name: sound });
+    await page.evaluate((one) => window.scene(one), number);
+  };
+  await scene(2, line("02").start - 0.1, "paper");
+  await scene(3, line("03").start - 0.1, "paper");
+  await scene(4, line("04").start - 0.1, "paper");
+  await scene(5, line("05").start + 0.1);
+  await scene(6, line("06").start - 0.1);
+  await scene(7, caption("06", 1));
+  await at(line("06").end + 0.35);
+  await page.evaluate((site) => window.leave(site), SITE);
   await sleep(420);
   await wait(async () => {
     await page.waitForURL(SITE);
     await visitor.ready();
     await page.mouse.click(8, 300); // takes the focus out of the address bar
   });
-  const [gym, collector, records] = [await place(page, ".record.gym"), await place(page, ".record.collector"), await place(page, "#records")];
-  look(WHOLE, { ease: 0, when: line("02").end + 0.87 });
+  look(WHOLE, { ease: 0 });
 
-  // Stuck between two companies.
-  look(gym, { when: line("03").start + 0.2 });
-  look(collector, { when: line("04").start - 0.35 });
-  look(records, { pad: 24, when: line("05").start - 0.3, ease: 1.1 });
-  look(collector, { pad: 24, when: line("06").start - 0.2, ease: 3 });
-  look(WHOLE, { when: line("07").start - 0.7, ease: 1 });
-
-  // The company's exact words are the left part of the step bar's last row.
-  const exactWords = async () => {
-    const [bar, words] = [await place(page, ".step-bar"), await place(page, "#notice")];
-    return { x: words.x, y: bar.y, w: 760, h: bar.h + 60 };
-  };
-
-  // Step 1: the gym's unsigned reply.
-  log.cursor.push({ at: line("07").start - 0.6, x: 1240, y: 640 });
-  await press(page, '[data-step="1"]', line("07").start + 0.95);
-  await sleep(250);
   const allow = '.ns-consent button[data-d="allow"]';
-  await wait(() => page.locator(allow).last().waitFor());
-  look(around(await place(page, ".ns-consent"), await place(page, ".step-bar")), { pad: 20, ease: 0.8 });
-  await press(page, allow, line("08").start + 0.75);
-  await sleep(250);
-  await wait(() => visitor.ready());
-  look(await exactWords(), { ease: 0.7 });
-  look(await place(page, "#ns-msgs .ns-msg.bot:not(.ns-consent)"), { pad: 60, when: line("09").start - 0.2, ease: 1.2 });
-  look(around(await place(page, "#ns-msgs .ns-msg.bot:not(.ns-consent)"), await place(page, ".step-bar")), { pad: 14, when: line("09").end + 0.1, ease: 0.6 });
+  const open = '.ns-action-window button[data-d="open"]';
+  look(await place(page, ".panel"), { pad: 8, ease: 1 });
+  let panel; // it moves up when the conversation starts
+  // The three websites, and what is just below them.
+  const top = async () => { const { x, y, w } = await place(page, ".strip"); return { x, y: y - 6, w, h: 420 }; };
+  const letter = () => place(page, ".exchange");
+  const reply = () => place(page, "#ns-msgs .ns-msg.bot:not(.ns-consent, .ns-private-note)");
 
-  // A company's own window, in the middle of the screen.
-  const companyWindow = async (step, moment) => {
-    await press(page, `[data-step="${step}"]`, moment);
+  // Asks for something and allows the contact, with the three websites in view.
+  const ask = async (step, pressed, allowed) => {
+    await press(page, `[data-step="${step}"]`, pressed);
     await sleep(200);
     await wait(() => page.locator(allow).last().waitFor());
-    look(WHOLE, { ease: 0.7 });
-    await press(page, allow, moment + 1.0);
-    await sleep(150);
-    const open = '.ns-action-window button[data-d="open"]';
-    await wait(() => page.locator(open).last().waitFor());
+    panel = await place(page, ".panel");
+    look(around(await place(page, ".strip"), await place(page, ".ns-consent")), { pad: 10, ease: 0.7 });
+    await press(page, allow, allowed);
+    await sleep(700); // the line to the company is lit
+  };
+  // Opens the company's own window, in the middle of the screen.
+  const openWindow = async (moment) => {
+    await wait(() => page.locator(open).last().waitFor(), 100);
     const opening = context.waitForEvent("page");
-    await press(page, open, moment + 2.0);
+    await press(page, open, moment);
     let popup;
     await wait(async () => {
       popup = await opening;
@@ -173,11 +178,10 @@ try {
       await popup.waitForFunction(() => [...document.querySelectorAll("link")].every((link) => link.sheet));
       await sleep(300);
     });
-    const frame = await popup.evaluate(() => ({ x: screenX, y: screenY, w: outerWidth, h: outerHeight }));
-    look(frame, { pad: 24, ease: 0.8 });
+    look(await popup.evaluate(() => ({ x: screenX, y: screenY, w: outerWidth, h: outerHeight })), { pad: 24, ease: 0.7 });
     return popup;
   };
-  const finishWindow = async (popup, moment) => {
+  const confirm = async (popup, moment) => {
     await press(popup, "#confirm", moment);
     await wait(async () => {
       if (!popup.isClosed()) await popup.waitForEvent("close");
@@ -185,36 +189,39 @@ try {
     });
   };
 
-  // Step 2: the gym signs what its records show.
-  let popup = await companyWindow(2, line("09").end + 0.7);
-  await finishWindow(popup, line("10").end + 0.35);
-  look(await exactWords(), { ease: 0.6 });
-  await at(caption("11", 1) - 0.55);
-  await page.evaluate(() => scrollTo({ top: document.querySelector("#records").getBoundingClientRect().top + scrollY - 40, behavior: "smooth" }));
-  await page.evaluate(async () => { // the smooth scroll has ended when nothing moves for 100 ms
-    for (let last = -1; last !== scrollY;) { last = scrollY; await new Promise((resolve) => setTimeout(resolve, 100)); }
-  });
-  const signed = around(await place(page, ".record.gym"), await place(page, ".slip"));
-  look(signed, { pad: 26, ease: 0.9 });
+  // The gym's unsigned answer.
+  log.cursor.push({ at: line("07").start - 0.3, x: 1240, y: 700 });
+  await ask(1, line("07").start + 0.9, line("07").start + 2.7);
+  await wait(() => visitor.ready());
+  await at(line("08").start - 0.3);
+  look(await letter(), { pad: 24, ease: 0.9 });
+  look(around(await letter(), await reply()), { pad: 16, when: line("09").start - 0.2, ease: 1.2 });
 
-  // Step 3: the collector checks it.
-  look(WHOLE, { when: line("12").start - 0.4, ease: 0.9 });
-  popup = await companyWindow(3, line("12").start + 1.0);
-  await finishWindow(popup, line("13").end + 0.3);
-  look(WHOLE, { ease: 0.6 });
+  // The gym signs what its records show.
+  look(panel, { pad: 8, when: caption("09", 2) - 0.5, ease: 0.8 });
+  await ask(2, caption("09", 2) + 0.9, line("09").end + 0.6);
+  let popup = await openWindow(line("09").end + 1.9);
+  await confirm(popup, line("10").start + 2.3);
+  log.sounds.push({ at: now() + 0.05, name: "stamp" });
+  look(await letter(), { pad: 24, ease: 0.7 });
 
-  // Step 4: only a fresh read changes the stamp.
-  const step4 = line("14").start - 0.62;
-  await press(page, '[data-step="4"]', step4);
+  // The collector checks it.
+  look(panel, { pad: 8, when: line("11").end - 0.1, ease: 0.9 });
+  await ask(3, line("12").start + 0.5, line("12").start + 2.0);
+  popup = await openWindow(line("12").start + 3.4);
+  await confirm(popup, caption("13", 1) + 0.6);
+  look(await letter(), { pad: 24, ease: 0.7 });
+
+  // Only a fresh read changes the stamp.
+  look(panel, { pad: 8, when: line("13").end + 0.1, ease: 0.7 });
+  await press(page, '[data-step="4"]', line("14").start + 0.25);
   await wait(async () => {
     await page.waitForFunction(() => document.querySelector("#status").dataset.status === "CLOSED", null, { polling: "raf" });
   }, 0).catch(() => { throw new Error("The case did not close."); });
   log.sounds.push({ at: now() + 0.12, name: "stamp" });
-  const closed = await place(page, ".record.collector");
-  look({ ...closed, y: closed.y - 60, h: closed.h + 50 }, { pad: 10, ease: 0.5 });
+  look(await top(), { pad: 0, ease: 0.6 });
   await visitor.ready();
-  look(around(await place(page, ".record.gym"), await place(page, ".record.collector"), await place(page, "#ending")), { pad: 20, when: line("15").start - 0.4, ease: 1.2 });
-  look(WHOLE, { when: line("16").start + 0.3, ease: 5 });
+  look(WHOLE, { when: line("16").start + 0.2, ease: 6 });
   log.cursor.push({ at: line("15").start + 0.6, x: 1700, y: 900 });
   await at(length + 0.5);
 

@@ -163,7 +163,7 @@ def render(part):
     ok, picture = video.read()
     pointer, source, closing = layer(48, 60, arrow, 4), layer(1010, 52, note, 2), ending()
     empty, drawn = band(""), {}
-    claim = timeline["lines"][5]["captions"][-1]
+    claim = next(line for line in timeline["lines"] if line["id"] == "05")["captions"][-1]
     finish = timeline["length"] - 2.3
     encoder = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{WIDTH}x{HEIGHT}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-threads", "1", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-vf", "scale=out_color_matrix=bt709", f"{OUT}/part{part}.mp4"], stdin=subprocess.PIPE)
     for index in range(first, last):

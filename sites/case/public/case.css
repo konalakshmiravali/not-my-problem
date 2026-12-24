@@ -49,7 +49,7 @@ main { max-width: 860px; padding: 0 20px 20px; }
 #agent-app .ns-msgs { padding: 16px; gap: 14px; }
 /* Maya's words are yellow notes, and her assistant writes straight on the page. */
 #agent-app .ns-msg.user { max-width: 70%; margin-right: 4px; background: #fbf1c0; color: var(--ink); border-radius: 2px; border-top: 5px solid #c9a227; box-shadow: 0 2px 6px rgb(70 50 20 / 20%); font: 400 1.05rem/1.4 var(--serif); transform: rotate(0.7deg); }
-#agent-app .ns-msg.bot:not(.ns-consent, .ns-private-note, .ns-turn-status) { max-width: 92%; padding: 0; background: none; border-radius: 0; }
+#agent-app .ns-msg.bot:not(.ns-consent, .ns-private-note, .ns-turn-status) { max-width: 100%; padding: 0; background: none; border-radius: 0; }
 #agent-app .ns-msg.bot:not(.ns-consent, .ns-private-note, .ns-turn-status)::before { content: "Your assistant"; display: block; color: var(--accent); font-size: 0.8rem; font-weight: 700; }
 #agent-app .ns-turn-status { padding: 0; background: none; }
 #agent-app .ns-inputbar { border-top: 0; padding: 8px 16px 12px; }

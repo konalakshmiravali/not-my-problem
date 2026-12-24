@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
-  The opening card for the submission video. Open this file in Chrome. It is not deployed.
-  Space or click: first the letter arrives, then the case site opens. R: start again.
+  The story scenes for the submission video. It is not deployed. capture.mjs adds pictures of
+  the three real sites, then moves from scene to scene and on to the case site.
 -->
 <html lang="en">
   <head>
@@ -34,8 +34,36 @@
       .letter .amount { color: #a3201d; margin-top: calc(0.4 * var(--u)); }
       .letter .body { font: calc(2.3 * var(--u))/1.45 var(--serif); }
 
+      /* From scene 3 Maya's note is in the middle, with a company on each side. */
+      .todo, .letter, .reply, .question, .window { transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 0.45s; }
+      body:is([data-shot="3"], [data-shot="4"], [data-shot="5"]) .todo { transform: translate(calc(25.5 * var(--u)), calc(-1 * var(--u))) scale(0.72) rotate(-2deg); }
+      body:is([data-shot="3"], [data-shot="4"], [data-shot="5"]) .letter { transform: translateX(calc(70 * var(--u))) rotate(9deg); }
+      .reply { width: calc(31 * var(--u)); top: calc(12 * var(--u)); opacity: 0; }
+      .reply p { margin-top: calc(1.4 * var(--u)); font: italic calc(2.9 * var(--u))/1.35 var(--serif); }
+      .reply.gym { --company: #8a2f0b; left: 0; transform: translateX(calc(-40 * var(--u))); }
+      .reply.collector { --company: #38405a; right: 0; transform: translateX(calc(40 * var(--u))); }
+      body:is([data-shot="3"], [data-shot="4"], [data-shot="5"]) .reply.gym, body:is([data-shot="4"], [data-shot="5"]) .reply.collector { opacity: 1; transform: none; }
+      .question { position: absolute; width: 100%; bottom: calc(6.5 * var(--u)); text-align: center; font: 700 calc(3.6 * var(--u))/1.2 var(--serif); opacity: 0; }
+      body[data-shot="5"] .question { opacity: 1; }
+
+      /* Scenes 6 and 7: the real sites. */
+      body:is([data-shot="6"], [data-shot="7"]) :is(.todo, .letter, .reply, .note) { opacity: 0; }
+      .window { position: absolute; transform-origin: top; top: calc(9 * var(--u)); width: calc(32 * var(--u)); opacity: 0; }
+      .window h2 { text-align: center; font: 700 calc(2.3 * var(--u))/1.3 var(--serif); margin-bottom: calc(0.8 * var(--u)); }
+      .window div { border-radius: calc(0.7 * var(--u)); overflow: hidden; border: 1px solid #b9ad95; box-shadow: 0 calc(0.6 * var(--u)) calc(2 * var(--u)) rgb(70 50 20 / 28%); background: #fff; }
+      .window p { padding: calc(0.7 * var(--u)) calc(1 * var(--u)); font-size: calc(1.22 * var(--u)); background: #e4e0d6; white-space: nowrap; }
+      .window img { display: block; width: 100%; height: calc(36 * var(--u)); object-fit: cover; object-position: top; }
+      .window.gym { left: 0; color: #8a2f0b; }
+      .window.case { left: calc(34 * var(--u)); color: #1f3a5f; }
+      .window.collector { right: 0; color: #38405a; }
+      .window p { color: #2a2520; }
+      body[data-shot="6"] .window.gym { opacity: 1; transform: translate(calc(34 * var(--u)), calc(-7 * var(--u))) scale(1.55); }
+      body[data-shot="7"] .window { opacity: 1; }
+      body[data-shot="7"] .window.collector { transition-delay: 0.9s; }
+      body[data-shot="7"] .window.case { transition-delay: 1.9s; }
+
       .note { position: absolute; bottom: calc(2 * var(--u)); width: 100%; text-align: center; font-size: calc(2 * var(--u)); color: #62584b; }
-      @media (prefers-reduced-motion: reduce) { .letter, .todo, body { transition: none; } }
+      @media (prefers-reduced-motion: reduce) { .letter, .todo, .reply, .question, .window, body { transition: none; } }
     </style>
   </head>
   <body data-shot="1">
@@ -55,23 +83,33 @@
         <p class="amount">$89.00</p>
         <p class="body">Please pay the full amount now.</p>
       </section>
+      <section class="paper reply gym">
+        <h1>Ironleaf Gym</h1>
+        <p>“Not our problem. We sold your account.”</p>
+      </section>
+      <section class="paper reply collector">
+        <h1>Halden Recovery</h1>
+        <p>“Not our problem. Our file says you haven't paid.”</p>
+      </section>
+      <p class="question">Does she have to pay twice?</p>
+      <section class="window gym"><h2>The gym</h2><div><p></p><img alt=""></div></section>
+      <section class="window case"><h2>Maya</h2><div><p></p><img alt=""></div></section>
+      <section class="window collector"><h2>The collector</h2><div><p></p><img alt=""></div></section>
       <p class="note">A made-up story about a real problem</p>
     </main>
     <script>
-      const CASE_SITE = "https://nmp-case.konalakshmiravali.workers.dev/";
-      const next = () => {
-        if (document.body.dataset.shot === "1") { document.body.dataset.shot = "2"; return; }
+      // Pictures of the live sites, by name: { gym: { address, picture }, ... }.
+      window.showSites = (sites) => Promise.all(Object.entries(sites).map(([name, { address, picture }]) => {
+        const site = document.querySelector(`.window.${name}`);
+        site.querySelector("p").textContent = address;
+        site.querySelector("img").src = picture;
+        return site.querySelector("img").decode();
+      }));
+      window.scene = (number) => { document.body.dataset.shot = number; };
+      window.leave = (site) => {
         document.body.classList.add("leaving");
-        setTimeout(() => { location.href = CASE_SITE; }, 400);
+        setTimeout(() => { location.href = site; }, 400);
       };
-      addEventListener("click", next);
-      addEventListener("keydown", (event) => {
-        if (event.repeat) return;
-        if (event.key === " ") { event.preventDefault(); next(); }
-        if (event.key.toLowerCase() === "r" && !event.metaKey && !event.ctrlKey) document.body.dataset.shot = "1";
-      });
-      // Coming back with the browser's Back button starts again.
-      addEventListener("pageshow", () => { document.body.classList.remove("leaving"); document.body.dataset.shot = "1"; });
     </script>
   </body>
 </html>
