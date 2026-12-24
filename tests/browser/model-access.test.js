@@ -71,6 +71,18 @@ describe("model failure", () => {
 });
 
 describe("visitor's key", () => {
+  it.each([["a computer", { width: 1280, height: 800 }], ["a phone", { width: 360, height: 640 }]])("can be added from above the chat on %s", (_, viewport) => visit(async (visitor) => {
+    const { page } = visitor;
+    expect(await visitor.text("#key-offer")).toMatch(/A script is answering now, not AI/);
+    await page.click("#add-key");
+    const field = await page.evaluate(() => {
+      const { top, bottom } = document.activeElement.getBoundingClientRect();
+      const bar = document.querySelector(".step-bar").getBoundingClientRect();
+      return { type: document.activeElement.type, visible: bottom <= innerHeight && top >= (bar.top <= 0 ? bar.bottom : 0) };
+    });
+    expect(field).toEqual({ type: "password", visible: true });
+  }, { screen: { viewport } }));
+
   it("goes only to its provider", () => visit(async (visitor) => {
     const key = "otk_v1_dummy_not_a_real_key_000000000000";
     // The provider is replaced here, so nothing leaves this computer.
@@ -80,6 +92,7 @@ describe("visitor's key", () => {
     await visitor.page.getByRole("button", { name: /save and start/i }).first().click();
     await visitor.page.waitForFunction(() => !document.querySelector(".ns-llmbadge")?.textContent.includes("MOCK"));
     await visitor.ready();
+    expect(await visitor.page.isVisible("#key-offer")).toBe(false);
     visitor.requests.length = 0;
     await visitor.page.click('[data-step="4"]');
     await visitor.ready();

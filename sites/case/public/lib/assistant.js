@@ -58,6 +58,11 @@ export class Assistant {
     });
   }
 
+  // True until the visitor adds a key: a script answers instead of a model.
+  get scripted() {
+    return this.engine.mockLLM;
+  }
+
   get statement() {
     return this.engine.slyData.payment_statement || null;
   }

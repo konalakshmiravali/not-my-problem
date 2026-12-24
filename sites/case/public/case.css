@@ -60,6 +60,9 @@ fieldset label { font-weight: 400; margin-top: 4px; }
 legend { font-weight: 600; padding: 0; }
 
 .assistant { margin-top: 28px; }
+.key-offer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; background: var(--sheet); border: 1px solid var(--rule); border-left: 4px solid var(--review); border-radius: 4px; padding: 10px 14px; }
+.key-offer p { margin: 0; flex: 1 1 260px; }
+#agent-app .ns-settings { scroll-margin-top: calc(var(--bar, 154px) + 12px); }
 #agent-app { --ns-primary: #1f3a5f; --ns-accent: #1f3a5f; --ns-fg: var(--ink); --ns-bg: var(--sheet); --ns-panelbg: var(--sheet); --ns-border: var(--rule); --ns-msgbg: #f1e9d8; --ns-muted: var(--soft-ink); }
 #agent-app [data-ns-slot="chat"], #guided { scroll-margin-top: calc(var(--room, 154px) + 12px); }
 #agent-app.ns-composed-app [data-ns-slot="chat"] { height: min(680px, calc(100svh - var(--room) - 24px)); min-height: 340px; }

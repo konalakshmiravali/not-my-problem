@@ -267,12 +267,21 @@ async function loadAssistant() {
     await loading.start();
     assistant = loading;
     $("#assistant-status").textContent = "Assistant connected to this page.";
+    $("#key-offer").hidden = !assistant.scripted;
     $("#ns-newchat").addEventListener("click", () => setTimeout(drawHeld));
   } catch (error) {
     console.error("Assistant startup failed", error);
     $("#assistant-status").textContent = "The assistant could not load. You can still use the guided run.";
     $("#model-help").hidden = false;
   }
+}
+
+function openKeySettings() {
+  const settings = $("#agent-app .ns-settings");
+  if (!settings) return;
+  settings.open = true;
+  settings.scrollIntoView({ block: "start" });
+  $("#agent-app input[type=password]").focus({ preventScroll: true });
 }
 
 // The story she tells depends on what really happened.
@@ -293,11 +302,7 @@ for (const button of stepButtons) button.addEventListener("click", () => runStep
 for (const radio of document.querySelectorAll("[name=mode]")) radio.addEventListener("change", drawMode);
 $("#new-case").addEventListener("click", newCase);
 $("#use-guided").addEventListener("click", () => { $("#mode-guided").checked = true; drawMode(); $("#model-help").hidden = true; });
-$("#use-key").addEventListener("click", () => {
-  const settings = document.querySelector("#agent-app .ns-settings");
-  if (settings) settings.open = true;
-  document.querySelector("#agent-app input[type=password]")?.focus();
-});
+for (const button of [$("#add-key"), $("#use-key")]) button.addEventListener("click", openKeySettings);
 // The chat fills the space the step bar leaves.
 new ResizeObserver(([bar]) => {
   document.documentElement.style.setProperty("--bar", `${Math.ceil(bar.borderBoxSize[0].blockSize)}px`);

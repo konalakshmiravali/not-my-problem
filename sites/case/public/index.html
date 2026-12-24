@@ -85,7 +85,11 @@
 
       <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
         <h2 id="assistant-heading">Her assistant</h2>
-        <p>It asks one company at a time, and only after you agree. Until you add a key, a labelled script answers instead of a real model. AI can misquote, so each company's exact words also appear on its record above.</p>
+        <p>It asks one company at a time, and only after you agree. AI can misquote, so each company's exact words also appear on its record above.</p>
+        <div id="key-offer" class="key-offer" hidden>
+          <p><strong>A script is answering now, not AI.</strong> Add your own API key to try the real assistant.</p>
+          <button id="add-key" type="button">Add my API key</button>
+        </div>
         <p id="assistant-status" class="hint" role="status">Connecting the assistant… If this message stays, it could not load. You can still use the guided run.</p>
         <div id="agent-app">
           <div data-ns-slot="header"></div>

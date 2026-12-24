@@ -30,3 +30,10 @@ The three sites SHALL not scroll sideways from 360 pixels wide, SHALL give text 
 #### Scenario: Phone
 - **WHEN** a visitor opens the case page on a 360-pixel-wide phone
 - **THEN** nothing extends past the screen, and the next step is visible
+
+### Requirement: Adding a key is easy to find
+While a script answers instead of a model, the case page SHALL say so above the chat and SHALL offer a button that opens the key settings with the key field ready. Once the visitor's own model is in use, the offer SHALL be hidden.
+
+#### Scenario: Visitor wants the real assistant
+- **WHEN** a visitor without a key presses "Add my API key"
+- **THEN** the key settings open, and the key field is visible and focused
