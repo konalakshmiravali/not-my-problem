@@ -8,14 +8,16 @@ The case page looks like a four-step form with a chatbot attached. The numbered 
 
 - **The chat is the product.** It fills the first screen. A line of context and the collector's status sit above it.
 - **One suggested message at a time.** It shows the exact message it will send, and fits this point in the conversation. Earlier messages can be sent again, and visitors can type their own.
-- **The agents' conversation is visible.** Each time a company's agent is asked something, the chat shows the question and that company's exact words.
+- **Three websites, not one chatbot.** A strip shows Maya's assistant between the two companies' agents, with their web addresses, and lights up while a company is contacted.
+- **Answers arrive as letters.** Each letter names the company and its agent's address, repeats the question, and gives the company's exact words. A signed answer carries a seal. A decision says that the collector's server checked the signature.
+- **The company sites say that they publish an agent**, with its address and files.
 - **The story controls move below the chat**, folded: the gym's reply, the situation, a new case and the guided run.
 - **BREAKING:** the side-by-side company records and the numbered step bar are removed.
 
 ### Not in this change
 
 - Agent instructions, agent files, published questions or the four suggested messages. The 19 of 20 reply score stays valid.
-- The gym and collector sites.
+- A chat on the gym and collector sites. Their windows stay as they are.
 
 ## Capabilities
 
@@ -26,6 +28,6 @@ The case page looks like a four-step form with a chatbot attached. The numbered 
 
 ## Impact
 
-- **Code:** the case page, its drawing code and wording, the test visitor, and browser tests.
-- **Deployment:** the case site needs redeploying. The video is recorded on it.
+- **Code:** the case page, its drawing code and wording, the two company pages, the test visitor, and browser tests.
+- **Deployment:** all three sites need redeploying. The video is recorded on them.
 - **Cost:** none. No real-model request is needed.

@@ -12,52 +12,73 @@ main { max-width: 860px; padding: 0 20px 20px; }
 .panel { flex: 1; min-height: 0; margin-top: 12px; display: flex; flex-direction: column; background: var(--sheet); border: 1px solid var(--rule); border-top: 6px solid var(--accent); border-radius: 4px; box-shadow: 0 2px 8px rgb(70 50 20 / 16%); }
 .panel p { margin: 0; }
 
-.status-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 16px; padding: 8px 16px; border-bottom: 1px solid var(--rule); }
-.status-line > p:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-weight: 600; }
-.status-line .hint { margin: 0; font-weight: 400; }
-.proof { font-size: 0.9rem; }
-#held[data-state="held"], #held[data-state="sent"] { color: var(--closed); font-weight: 600; }
+/* Three websites. The assistant stands between two companies that never talk directly. */
+.strip { list-style: none; margin: 0; padding: 10px 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 44px; border-bottom: 1px solid var(--rule); text-align: center; line-height: 1.3; }
+.strip li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; --company: var(--accent); }
+.strip [data-party="gym"], .exchange[data-company="gym"] { --company: var(--gym); }
+.strip [data-party="collector"], .exchange[data-company="collector"] { --company: var(--collector); }
+.strip li > strong { color: var(--company); font: 700 1.05rem/1.25 var(--serif); }
+.role { font-size: 0.8rem; }
+#status-time { display: block; margin-top: 3px; font-size: 0.72rem; color: var(--soft-ink); }
+.address { font-size: 0.7rem; color: var(--soft-ink); overflow-wrap: anywhere; }
+.state { font-size: 0.85rem; }
+/* The line from the assistant to a company: dotted, moving during contact, solid once it answered. */
+.strip [data-contact]::after { content: ""; position: absolute; top: 11px; width: 100px; height: 4px; background: repeating-linear-gradient(90deg, #a89c86 0 4px, transparent 4px 10px); }
+.strip [data-party="gym"]::after { right: -72px; }
+.strip [data-party="collector"]::after { left: -72px; }
+.strip [data-contact="now"]::after { background: repeating-linear-gradient(90deg, var(--company) 0 10px, transparent 10px 20px); }
+.strip [data-contact="answered"]::after { background: var(--company); }
+#held[data-state="held"], #held[data-state="sent"] { color: var(--closed); font-weight: 700; }
 /* Small capitals look like a stamp and leave the text itself as "Closed". */
-.stamp { color: var(--unpaid); border: 3px double currentColor; border-radius: 5px; padding: 0 10px 3px; font: 700 1.5rem/1.15 var(--serif); font-variant-caps: all-small-caps; letter-spacing: 0.08em; transform: rotate(-2deg); }
+.stamp { display: inline-block; margin: 0 4px; color: var(--unpaid); border: 3px double currentColor; border-radius: 5px; padding: 0 10px 3px; font: 700 1.4rem/1.1 var(--serif); font-variant-caps: all-small-caps; letter-spacing: 0.08em; transform: rotate(-2deg); }
 .stamp[data-status="CLOSED"] { color: var(--closed); }
 .stamp[data-status="STAFF_REVIEW"] { color: var(--review); }
 .stamp[data-status="UNKNOWN"] { color: var(--soft-ink); font-size: 1.1rem; border-style: dashed; border-width: 2px; }
 #ending { padding: 8px 16px; text-align: center; font: 700 clamp(1.15rem, 3vw, 1.5rem)/1.3 var(--serif); color: var(--closed); border-bottom: 1px solid var(--rule); }
 
-.chat-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 6px 16px; border-bottom: 1px solid var(--rule); font-size: 0.9rem; }
-.key-offer { flex: 1 1 300px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.key-offer { display: flex; align-items: center; gap: 6px 14px; padding: 6px 16px; border-bottom: 1px solid var(--rule); font-size: 0.9rem; }
 .key-offer button { padding: 5px 12px; margin: 0; white-space: nowrap; }
 #assistant-status { padding: 6px 16px 0; }
 
 /* The runtime's chat, inside the panel. */
 #agent-app { --ns-primary: #1f3a5f; --ns-accent: #1f3a5f; --ns-fg: var(--ink); --ns-bg: var(--sheet); --ns-panelbg: var(--sheet); --ns-border: var(--rule); --ns-msgbg: #f1e9d8; --ns-muted: var(--soft-ink); }
 #agent-app .ns-title { display: none; }
-#agent-app .ns-header { border: 0; padding: 0; margin-left: auto; }
+#agent-app .ns-header { border: 0; padding: 0; }
 #agent-app.ns-composed-app [data-ns-slot="chat"] { flex: 1; height: auto; min-height: 0; }
 #agent-app.ns-composed-app [data-ns-slot="chat"] > .ns-chat { min-height: 0; border: 0; border-radius: 0; background: none; }
-#agent-app .ns-msgs { padding: 12px 16px; }
+#agent-app .ns-msgs { padding: 16px; gap: 14px; }
+/* Maya's words are yellow notes, and her assistant writes straight on the page. */
+#agent-app .ns-msg.user { max-width: 70%; margin-right: 4px; background: #fbf1c0; color: var(--ink); border-radius: 2px; border-top: 5px solid #c9a227; box-shadow: 0 2px 6px rgb(70 50 20 / 20%); font: 400 1.05rem/1.4 var(--serif); transform: rotate(0.7deg); }
+#agent-app .ns-msg.bot:not(.ns-consent, .ns-private-note, .ns-turn-status) { max-width: 92%; padding: 0; background: none; border-radius: 0; }
+#agent-app .ns-msg.bot:not(.ns-consent, .ns-private-note, .ns-turn-status)::before { content: "Your assistant"; display: block; color: var(--accent); font-size: 0.8rem; font-weight: 700; }
+#agent-app .ns-turn-status { padding: 0; background: none; }
 #agent-app .ns-inputbar { border-top: 0; padding: 8px 16px 12px; }
 #agent-app .ns-private-value { display: block; overflow: hidden; font-size: 0.75rem; font-weight: 400; white-space: nowrap; text-overflow: ellipsis; }
+#agent-app .ns-private-note { padding: 6px 12px; font-size: 0.85rem; border-radius: 2px; }
+/* The assistant asks for permission on a plain slip. */
+#agent-app .ns-consent { background: #fff; border: 1px solid #857a69; border-radius: 2px; box-shadow: 0 2px 6px rgb(70 50 20 / 14%); }
+#agent-app .ns-consent button { border-radius: 4px; }
 #agent-app .ns-settings { scroll-margin-top: 12px; }
 /* An answered permission card shrinks to one line, because the agent card repeats the question. */
-#agent-app .ns-consent:has(.ns-consent-done) { display: flex; flex-wrap: wrap; gap: 0 10px; padding: 4px 12px; background: none; border-color: var(--rule); }
+#agent-app .ns-consent:has(.ns-consent-done) { display: flex; flex-wrap: wrap; gap: 0 10px; padding: 0; background: none; border: 0; box-shadow: none; color: var(--soft-ink); }
 #agent-app .ns-consent:has(.ns-consent-done) :is(.ns-consent-sub, .ns-consent-req) { display: none; }
 #agent-app .ns-consent:has(.ns-consent-done) :is(.ns-consent-title, .ns-consent-done) { font-size: 0.85rem; margin: 0; }
 
-/* What the assistant asked a company's agent, and what that company said. */
-.exchange { align-self: stretch; margin: 2px 0; border: 1px solid var(--rule); border-left: 5px solid var(--company); border-radius: 4px; background: #fff; }
-.exchange[data-company="gym"] { --company: var(--gym); }
-.exchange[data-company="collector"] { --company: var(--collector); }
-.exchange p { padding: 8px 14px; line-height: 1.4; overflow-wrap: anywhere; }
-.exchange .asked { color: var(--soft-ink); font-size: 0.9rem; border-bottom: 1px dashed var(--rule); }
-.exchange .answered strong { color: var(--company); }
-.exchange q { display: block; font: 700 1.15rem/1.35 var(--serif); }
-.exchange .answered { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
-.exchange q { flex-basis: 100%; }
-.tag { display: inline-block; border: 1px solid currentColor; border-radius: 3px; padding: 0 7px; font-size: 0.8rem; font-weight: 700; }
-.tag[data-kind="unsigned"] { color: var(--review); border-style: dashed; }
-.tag[data-kind="signed"] { color: var(--closed); }
-.tag[data-kind="decision"] { color: var(--collector); }
+/* A company's answer arrives as a letter, with the question it was asked and its own words. */
+.exchange { position: relative; align-self: stretch; margin: 2px 6px; background: #fff; border: 1px solid var(--rule); border-top: 6px solid var(--company); box-shadow: 0 3px 10px rgb(70 50 20 / 20%); }
+.exchange p { padding: 0 18px; overflow-wrap: anywhere; }
+.exchange .letterhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; padding-block: 8px; border-bottom: 1px solid var(--rule); }
+.exchange .letterhead strong { color: var(--company); font: 700 1.1rem/1.3 var(--serif); }
+.exchange .letterhead .address { font-size: 0.75rem; }
+.exchange .asked { padding-top: 8px; color: var(--soft-ink); font-size: 0.85rem; line-height: 1.4; }
+.exchange .words { padding-block: 6px 12px; }
+.exchange q { font: 700 1.25rem/1.35 var(--serif); }
+.exchange .proof { padding-bottom: 12px; font-size: 0.85rem; font-weight: 600; }
+.exchange .proof[data-kind="unsigned"] { color: var(--review); }
+.exchange .proof[data-kind="signed"], .exchange .proof[data-kind="checked"] { color: var(--closed); }
+.exchange:has(.seal) :is(.asked, .words, .proof) { padding-right: 120px; }
+.seal { position: absolute; right: 18px; bottom: 14px; width: 96px; height: 96px; padding: 0 12px; display: grid; place-content: center; text-align: center; border-radius: 50%; color: #fff; background: var(--company); border: 3px solid #fff; outline: 3px dotted var(--company); font: 700 0.7rem/1.2 var(--serif); transform: rotate(-9deg); }
+.seal b { font-size: 0.95rem; letter-spacing: 0.06em; }
 
 #ask { padding: 0 16px; }
 #ask[data-busy="true"] :is(#suggested, #again) { display: none; }
@@ -78,6 +99,11 @@ main { max-width: 860px; padding: 0 20px 20px; }
 #guided ~ #ask { padding-bottom: 12px; }
 
 .below { padding-top: 8px; }
+.how { margin: 8px 0; }
+.kit { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 8px; border-top: 1px solid var(--rule); padding-top: 8px; }
+.kit > [data-ns-slot="settings"] { flex: 1 1 320px; }
+#agent-app .kit .ns-settings { border: 0; }
+#agent-app .ns-action-status { padding: 4px 0 !important; }
 #story summary { font: 700 1.15rem/1.4 var(--serif); }
 #story textarea { display: block; width: 100%; resize: vertical; }
 #story h2 { margin-top: 18px; }
@@ -98,26 +124,38 @@ legend { font-weight: 600; padding: 0; }
   .intro h1 { font-size: 1.2rem; margin-top: 8px; }
   .intro p { font-size: 0.92rem; line-height: 1.35; margin: 2px 0; }
   .panel { margin-top: 8px; }
-  .status-line { padding-block: 6px; font-size: 0.92rem; }
-  .status-line > p:first-child { gap: 2px 8px; }
   #status-time { display: none; }
-  .stamp { font-size: 1.25rem; }
-  .chat-top { flex-wrap: nowrap; }
-  .chat-top .ns-header { display: none; }
   .intro { padding-inline: 6px; }
-  .status-line, .chat-top { padding-inline: 10px; }
-  .key-offer { flex-wrap: nowrap; justify-content: space-between; }
+  .strip { padding: 6px 8px; gap: 0 22px; }
+  .strip li > strong { font-size: 0.88rem; line-height: 1.2; }
+  .role { font-size: 0.7rem; }
+  .strip .address { display: none; }
+  .state { font-size: 0.72rem; }
+  .strip [data-contact]::after { width: 26px; top: 7px; }
+  .strip [data-party="gym"]::after { right: -28px; }
+  .strip [data-party="collector"]::after { left: -28px; }
+  .stamp { display: block; font-size: 1.15rem; margin: 2px 0 0; padding-inline: 8px; }
+  .key-offer { justify-content: space-between; padding: 5px 10px; font-size: 0.82rem; }
+  #agent-app .ns-msg.user { max-width: 86%; font-size: 1rem; }
+  .exchange { margin-inline: 0; }
+  .exchange p { padding-inline: 12px; }
+  .exchange q { font-size: 1.1rem; }
+  .exchange:has(.seal) :is(.asked, .words, .proof) { padding-right: 92px; }
+  .seal { right: 12px; bottom: 12px; width: 76px; height: 76px; padding: 0 8px; font-size: 0.58rem; }
+  .seal b { font-size: 0.76rem; }
   #agent-app .ns-msgs, #ask { padding-inline: 10px; }
-  #agent-app .ns-msg { max-width: 94%; }
   #agent-app .ns-inputbar { padding-inline: 10px; }
   #agent-app .ns-inputbar input { flex-basis: 90px; font-size: 16px; }
   #agent-app .ns-inputbar button { padding-inline: 12px; }
-  #agent-app .ns-devtoggle { display: none; }
   .below { padding-inline: 6px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .stamp.stamped { animation: stamped 0.45s ease-out; }
+  .seal { animation: stamped 0.45s ease-out; }
+  .strip [data-contact="now"]::after { animation: contact 0.6s linear infinite; }
+  .strip [data-party="gym"][data-contact="now"]::after { animation-direction: reverse; }
+  @keyframes contact { to { background-position: 20px 0; } }
   @keyframes stamped { from { transform: rotate(-12deg) scale(1.9); opacity: 0; } 70% { transform: rotate(-2deg) scale(0.95); opacity: 1; } }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -19,22 +19,35 @@
       <div class="screen">
         <section class="intro">
           <h1 id="headline">You are Maya. You paid your last gym bill.</h1>
-          <p>But the gym sold your account, and a debt collector says you still owe <span id="owed">the money</span>. Both companies have AI agents. So do you.</p>
+          <p>But the gym sold your account, and a debt collector says you still owe <span id="owed">the money</span>. Each company publishes an AI agent on its own website, so your assistant can ask them.</p>
           <p class="demo-note"><strong>Demo.</strong> Every company, person and record here is made up. <span id="story-note"></span></p>
         </section>
 
         <section class="panel" aria-label="Your assistant">
-          <div class="status-line">
-            <p>Halden Recovery's record <strong id="status" class="stamp" role="status" data-status="UNKNOWN">Reading…</strong> <span id="status-time" class="hint"></span></p>
-            <p class="proof">Signed statement: <span id="held">None yet</span></p>
-          </div>
+          <ul class="strip" aria-label="The three websites in this case">
+            <li data-party="gym">
+              <strong>Ironleaf Gym</strong>
+              <span class="role">Its AI agent</span>
+              <a class="address" target="_blank" rel="noopener"></a>
+              <span class="state">Signed statement: <span id="held">None yet</span></span>
+            </li>
+            <li data-party="case">
+              <strong>Maya</strong>
+              <span class="role">Your AI assistant</span>
+              <span class="address"></span>
+              <span class="state" id="contact" role="status">On this page</span>
+            </li>
+            <li data-party="collector">
+              <strong>Halden Recovery</strong>
+              <span class="role">Its AI agent</span>
+              <a class="address" target="_blank" rel="noopener"></a>
+              <span class="state">Its record: <strong id="status" class="stamp" role="status" data-status="UNKNOWN">Reading…</strong> <span id="status-time"></span></span>
+            </li>
+          </ul>
           <p id="ending" role="status" hidden></p>
-          <div class="chat-top">
-            <div id="key-offer" class="key-offer" hidden>
-              <p><strong>A script is answering now, not AI.</strong></p>
-              <button id="add-key" type="button">Add my API key</button>
-            </div>
-            <div data-ns-slot="header"></div>
+          <div id="key-offer" class="key-offer" hidden>
+            <p><strong>A script is answering now, not AI.</strong></p>
+            <button id="add-key" type="button">Add my API key</button>
           </div>
           <p id="assistant-status" class="hint" role="status">Connecting your assistant… If this message stays, it could not load. You can still use the guided run, under "Try another story".</p>
 
@@ -72,7 +85,11 @@
       </div>
 
       <div class="below">
-        <div data-ns-slot="settings"></div>
+        <p class="how"><strong>How it works.</strong> Each company publishes its agent on its own website. Your assistant goes there and asks it. The gym's own server signs, and the collector's own server decides.</p>
+        <div class="kit">
+          <div data-ns-slot="settings"></div>
+          <div data-ns-slot="header"></div>
+        </div>
         <p class="hint">Your assistant contacts one company at a time, and only after you agree. AI can misquote, so the chat also shows each company's exact words. With your own key, your messages and this page's case data go to the provider you choose in the settings above.</p>
 
         <details id="story" class="card">

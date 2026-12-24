@@ -13,8 +13,10 @@ export class Assistant {
    * @param {(message: string) => boolean} hooks.takeOver Runs a typed message that is a
    *   suggested one, and returns true if it did.
    * @param {(running: boolean, turn: {typed: boolean, readCase: boolean}) => void} hooks.onBusy
-   * @param {(asked: string, answer: object) => void} hooks.onAnswer A company's agent was asked
-   *   something, and that company answered.
+   * @param {(site: "gym" | "collector") => void} hooks.onContact A company's agent is asked
+   *   something, after the visitor agreed.
+   * @param {(asked: string, answer: object, result: object) => void} hooks.onAnswer That
+   *   company answered.
    * @param {() => void} hooks.onModelFailure
    */
   constructor(hooks) {
@@ -66,14 +68,17 @@ export class Assistant {
       for (const { action, result } of receipts || []) {
         const name = action.split("#").at(-1);
         if (name === "read_case") this.readCase = true;
-        if (recordAnswer(name, result)) this.hooks.onAnswer(this.asked, lastAnswer());
+        if (recordAnswer(name, result)) this.hooks.onAnswer(this.asked, lastAnswer(), result);
       }
       return receipts;
     };
 
     trace.addEventListener("event", ({ detail }) => {
       // The exact request the runtime sends to a company's agent.
-      if (detail.phase === "start" && detail.kind === "remote_call") this.asked = detail.requestPayload?.user_message?.text || "";
+      if (detail.phase === "start" && detail.kind === "remote_call") {
+        this.asked = detail.requestPayload?.user_message?.text || "";
+        this.hooks.onContact(detail.network === "gym_net" ? "gym" : "collector");
+      }
       if (detail.phase === "end" && detail.kind === "model_call" && detail.status === "error" && !/time limit|timed out|aborted|cancel/i.test(detail.error || "")) this.hooks.onModelFailure();
     });
   }

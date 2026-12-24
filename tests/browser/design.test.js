@@ -5,7 +5,6 @@ import { useBrowser } from "./helpers.js";
 const { origins, visit } = useBrowser();
 const PHONE = { viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true };
 
-const nextStep = (visitor) => visitor.page.evaluate(() => [...document.querySelectorAll('[data-step][data-state="next"]')].map((button) => Number(button.dataset.step)));
 const sidewaysScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const inView = (page, selector) => page.evaluate(async (one) => {
   const node = document.querySelector(one);
@@ -42,63 +41,35 @@ const faintText = (page) => page.evaluate(() => {
 });
 
 describe("the case page", () => {
-  it("shows each company's words on its record, and moves to the next step only after success", () => visit(async (visitor) => {
+  it.each([["a computer", { viewport: { width: 1280, height: 720 } }], ["a phone", PHONE]])("keeps the chat, the status and a company's words in view on %s", (_, screen) => visit(async (visitor) => {
     const { page } = visitor;
-    expect(await nextStep(visitor)).toEqual([1]);
-    expect(await page.isVisible("#gym-words")).toBe(false);
-
+    for (const one of ["h1", "#status", '[data-step="1"]', ".ns-inputbar"]) expect([one, await inView(page, one)]).toEqual([one, true]);
     await visitor.step(1);
-    expect(await visitor.text("#gym-words")).toMatch(/Unsigned reply\s+Balance: zero\./);
-    expect(await page.isVisible("#collector-words")).toBe(false);
-    expect(await nextStep(visitor)).toEqual([2]);
-
-    await visitor.step(2, { prompt: "cancel" });
-    expect(await nextStep(visitor)).toEqual([2]);
-    expect(await visitor.text("#gym-words")).toContain("Unsigned reply");
-    await visitor.step(2);
-    expect(await visitor.text("#gym-words")).toMatch(/Signed statement\s+.*cleared on 2026-03-03/);
-    expect(await visitor.text("#held")).toBe("Held privately on this page");
-    expect(await nextStep(visitor)).toEqual([3]);
-
-    await visitor.step(3);
-    expect(await visitor.text("#collector-words")).toMatch(/Decision\s+.*PAID_BEFORE_SALE/);
-    expect(await visitor.text("#held")).toBe("Sent to Halden Recovery");
-    expect([await visitor.status(), await visitor.text("#bar-status")]).toEqual(["Unpaid", "Unpaid"]);
-    expect(await page.isVisible("#ending")).toBe(false);
-    expect(await nextStep(visitor)).toEqual([4]);
-
-    await visitor.step(4);
-    expect([await visitor.status(), await visitor.text("#bar-status")]).toEqual(["Closed", "Closed"]);
-    expect(await visitor.text("#ending")).toBe("Zero didn't mean paid. The signed date closed it.");
-    expect(await nextStep(visitor)).toEqual([]);
-    // Every step can still run again.
-    expect(await page.locator("[data-step]:enabled").count()).toBe(4);
-  }));
-
-  it("does not say the gym said zero when it said something else", () => visit(async (visitor) => {
-    await visitor.page.fill("#gym-reply", "We no longer hold this account.");
-    await visitor.roundTrip();
-    expect(await visitor.text("#ending")).toBe("The signed date closed it.");
-  }));
-
-  it("keeps the steps and the latest words in view on a phone", () => visit(async (visitor) => {
-    const { page } = visitor;
-    expect(await inView(page, '[data-step="1"]')).toBe(true);
-    await visitor.step(1);
-    for (const one of ['[data-step="2"]', "#notice", "#bar-status", ".ns-inputbar"]) expect([one, await inView(page, one)]).toEqual([one, true]);
+    await page.waitForTimeout(200); // the chat settles
+    for (const one of ["#status", ".exchange q", '[data-step="2"]', ".ns-inputbar"]) expect([one, await inView(page, one)]).toEqual([one, true]);
     await visitor.step(2);
     await visitor.step(3);
     await visitor.step(4);
-    expect(await inView(page, "#status")).toBe(true);
-  }, { screen: PHONE }));
+    for (const one of ["#status", "#ending", ".ns-inputbar"]) expect([one, await inView(page, one)]).toEqual([one, true]);
+  }, { screen }));
 
   it("does not animate when the visitor asks for less motion", () => visit(async (visitor) => {
-    await visitor.useGuidedRun();
-    await visitor.roundTrip({ guided: true });
+    await visitor.roundTrip();
     expect(await visitor.status()).toBe("Closed");
     expect(await visitor.page.evaluate(() => document.getAnimations().length)).toBe(0);
-    expect(await visitor.page.evaluate(() => getComputedStyle(document.querySelector("#status")).animationName)).toBe("none");
+    expect(await visitor.page.evaluate(() => ["#status", ".seal"].map((one) => getComputedStyle(document.querySelector(one)).animationName))).toEqual(["none", "none"]);
   }, { screen: { reducedMotion: "reduce" } }));
+});
+
+describe("the companies' pages", () => {
+  it.each([["gym", "gym_net", "Ironleaf Gym"], ["collector", "collector_net", "Halden Recovery"]])("say where the %s's agent is published", (site, network, brand) => visit(async (visitor) => {
+    const { page } = visitor;
+    await page.goto(origins[site]);
+    expect(await visitor.text("#agent-address")).toBe(`${new URL(origins[site]).origin}/${network}`);
+    const [listing, agent] = await Promise.all(["Site listing", "agent file"].map(async (name) => (await page.request.get(await page.getByRole("link", { name }).evaluate((link) => link.href))).json()));
+    expect(listing).toMatchObject({ brand, networks: [{ name: network }] });
+    expect(JSON.stringify(agent)).toContain(`website_${site === "gym" ? "issue" : "submit"}_statement`);
+  }));
 });
 
 describe("every page", () => {
@@ -113,6 +84,7 @@ describe("every page", () => {
     };
     await check("start");
     await visitor.roundTrip();
+    await visitor.openStory();
     await visitor.page.locator(".ns-settings").evaluate((settings) => { settings.open = true; });
     await visitor.page.locator("#model-help").evaluate((help) => { help.hidden = false; });
     await check("closed");

@@ -41,10 +41,10 @@ The official check may say it skipped its real model request because no provider
 This is the only part that uses a real model. It uses your own key and may cost you a small amount.
 
 1. Open the case site and add your key in AI model settings.
-2. Run steps 1 to 4. After step 1, does the agent ask when the payment cleared?
-3. Start a new case and change the gym's reply to "Paid. Cleared 3 March 2026."
-4. Run step 1. The agent should no longer ask for the date, and should still ask for a signed statement.
-5. After each of steps 1 to 3, compare the agent's dates and amounts with the company's exact words under the step buttons.
+2. Send each suggested message, until the case is closed. After the first, does the agent ask when the payment cleared?
+3. Under "Try another story", start a new case and change the gym's reply to "Paid. Cleared 3 March 2026."
+4. Send the first suggested message. The agent should no longer ask for the date, and should still ask for a signed statement.
+5. Compare the agent's dates and amounts with the company's exact words, in the letter above each reply.
 
 Write down what it said and how long each step took. If you skip this, record it as untested.
 

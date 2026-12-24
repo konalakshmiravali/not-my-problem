@@ -51,16 +51,38 @@ The page SHALL suggest one message, showing the exact text it sends. Each SHALL 
 - **WHEN** the collector's record has been read after a statement was sent
 - **THEN** nothing more is suggested, and earlier messages can still be sent again
 
-### Requirement: The agents' conversation is visible
-Each time a company's agent answers, the chat SHALL show what the visitor's assistant asked that company's agent, and the company's exact words, before the assistant's own reply. It SHALL name each agent and label the answer as an unsigned reply, a signed statement or a decision.
+### Requirement: Three websites are shown
+Above the chat, the page SHALL show the visitor's assistant between the two companies' agents, each company with a link to its website. The gym's side SHALL show where the signed statement is, and the collector's side SHALL show its record's status. A company SHALL be marked as contacted only while its agent is really being asked something, and as having answered only after it answered.
+
+#### Scenario: Contacting the gym
+- **WHEN** the visitor allows contact with the gym
+- **THEN** the line to the gym lights until the gym answers, and then stays marked as answered
+
+#### Scenario: Contact declined
+- **WHEN** the visitor declines
+- **THEN** no line lights
+
+### Requirement: Company answers arrive as letters
+Each time a company answers, the chat SHALL show a letter with the company's name, its agent's web address, what the visitor's assistant asked, and the company's exact words, before the assistant's own reply. The gym's ordinary reply SHALL be marked as unsigned and not proof, and a signed statement as signed. The page SHALL say that the collector checked the signature only when the collector's own result says so.
 
 #### Scenario: Asking the gym
 - **WHEN** the gym answers "Balance: zero."
-- **THEN** the chat shows the request sent to Ironleaf Gym's agent, then its answer marked as unsigned
+- **THEN** the chat shows the request sent to the gym's agent, and its answer marked as unsigned
+
+#### Scenario: Statement rejected
+- **WHEN** the collector cannot verify the signature
+- **THEN** the page does not say that the signature was checked, and the status stays Unpaid
 
 #### Scenario: Request declined
 - **WHEN** the visitor declines contact with a company
-- **THEN** no answer from that company's agent is shown
+- **THEN** no letter from that company is shown
+
+### Requirement: The company sites say they publish an agent
+The gym's and the collector's own pages SHALL say what their agent can do for a visitor's assistant, and SHALL show its address and link to its published files.
+
+#### Scenario: A judge opens the gym's site
+- **WHEN** a visitor opens the gym's page
+- **THEN** the agent's address is shown, and both file links open what the site publishes
 
 ### Requirement: A closed case is explained
 When a fresh read of the collector's record says the case is closed, the page SHALL say that the signed date closed it. It SHALL add that zero did not mean paid only if the gym's reply was "Balance: zero." Any other status SHALL show no closing line.

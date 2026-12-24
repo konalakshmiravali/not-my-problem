@@ -27,7 +27,7 @@ describe("an agent that changes a date", () => {
     const changed = await misquote(visitor, "gym_net", (results) => results.length > 0, "Answered. The payment cleared on 2026-03-04.");
     await visitor.step(2);
     expect(changed()).toBe(1);
-    expect(await visitor.notice()).toMatch(/Ironleaf Gym's exact words: .*cleared on 2026-03-03/);
+    expect(await visitor.letter()).toMatch(/cleared on 2026-03-03/);
     expect(await visitor.lastReply()).toContain("2026-03-03");
     expect(await visitor.lastReply()).not.toContain("2026-03-04");
   }));
@@ -37,13 +37,13 @@ describe("an agent that changes a date", () => {
     await visitor.step(2);
     expect(changed()).toBe(1);
     expect(await visitor.lastReply()).toContain("2026-03-04");
-    expect(await visitor.notice()).toMatch(/cleared on 2026-03-03/);
+    expect(await visitor.letter()).toMatch(/cleared on 2026-03-03/);
   }));
 
   it("does not leave an old answer for the next message", () => visit(async (visitor) => {
     await visitor.step(2);
     await visitor.step(1, { consent: "decline" });
-    expect(await visitor.notice()).toMatch(/gym did not answer/);
+    expect(await visitor.notice()).toMatch(/agent did not answer/);
     expect(await visitor.page.evaluate('import("/lib/company-answers.js").then((answers) => answers.lastAnswer())')).toMatchObject({ ok: false });
   }));
 });

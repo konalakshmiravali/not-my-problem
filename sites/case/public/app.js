@@ -2,7 +2,9 @@ import { Assistant } from "./lib/assistant.js";
 import { openCase, readCase, savedCase } from "./lib/case-api.js";
 import { lastAnswer, recordAnswer } from "./lib/company-answers.js";
 import { askGym, getStatement, sendStatement } from "./lib/guided.js";
+import { COLLECTOR, GYM } from "./lib/companies.js";
 import { DEFAULT_SITUATION, SITUATIONS } from "./lib/situations.js";
+import { ORIGINS } from "./origins.js";
 import { describeStatus } from "./lib/status.js";
 import { DEFAULT_REPLY, STEP_MESSAGES, explainDecision, explainReply, explainStatement, explainStatus } from "./lib/wording.js";
 
@@ -64,28 +66,60 @@ function notice(text) {
   $("#notice").textContent = text;
 }
 
-const LABELS = { 1: ["unsigned", "Unsigned reply"], 2: ["signed", "Signed statement"], 3: ["decision", "Decision"] };
-
 function element(tag, text = "", props = {}) {
   return Object.assign(document.createElement(tag), { textContent: text }, props);
 }
 
-// Shows in the chat what a company's agent was asked and what that company said. The
-// answer comes from the company's own site, so it stays right even if an agent misquotes it.
-function drawExchange(asked, { step, company, exact_words }) {
+const NAMES = { gym: GYM.name, collector: COLLECTOR.name };
+const party = (site) => $(`.strip [data-party="${site}"]`);
+
+// Shows which company the assistant is contacting now, or nobody.
+function drawContact(site) {
+  for (const one of Object.keys(NAMES)) {
+    if (one === site) party(one).dataset.contact = "now";
+    else if (party(one).dataset.contact === "now") party(one).dataset.contact = party(one).dataset.answered ? "answered" : "none";
+  }
+  $("#contact").textContent = site ? `Asking ${NAMES[site]}` : "On this page";
+}
+
+function drawAnswered(site) {
+  party(site).dataset.answered = "true";
+  party(site).dataset.contact = "answered";
+}
+
+// What a company's words are worth as proof. "accepted" means that the collector's server
+// verified the gym's signature.
+const PROOF = {
+  1: () => ["unsigned", "Unsigned reply. This is not proof."],
+  2: () => ["signed", `Signed by ${GYM.name}'s own server.`],
+  3: ({ accepted }) => (accepted ? ["checked", `✓ ${COLLECTOR.name}'s own server checked the gym's signature, then decided.`] : ["unsigned", "The statement was not accepted."]),
+};
+
+// Shows a company's answer in the chat as a letter. The words come from the company's own
+// site, so they stay right even if an agent misquotes them.
+function drawLetter(asked, { step, exact_words }, result) {
   if (step === 1) gymReply = exact_words;
-  const card = element("div", "", { className: "exchange" });
-  card.dataset.company = step === 3 ? "collector" : "gym";
+  const site = step === 3 ? "collector" : "gym";
+  drawAnswered(site);
+  const letter = element("div", "", { className: "exchange" });
+  letter.dataset.company = site;
+  const head = element("p", "", { className: "letterhead" });
+  head.append(element("strong", NAMES[site]), element("span", `from its agent at ${new URL(ORIGINS[site]).host}`, { className: "address" }));
   const question = element("p", "", { className: "asked" });
-  question.append(element("strong", `Your assistant asked ${company}'s agent: `), asked);
-  const [kind, label] = LABELS[step];
-  const tag = element("span", label, { className: "tag" });
-  tag.dataset.kind = kind;
-  const answer = element("p", "", { className: "answered" });
-  answer.append(element("strong", `${company}'s agent answered`), tag, element("q", exact_words));
-  card.append(question, answer);
+  question.append(element("strong", "Your assistant asked: "), asked);
+  const words = element("p", "", { className: "words" });
+  words.append(element("q", exact_words));
+  const [kind, text] = PROOF[step](result);
+  const proof = element("p", text, { className: "proof" });
+  proof.dataset.kind = kind;
+  letter.append(head, question, words, proof);
+  if (kind === "signed") {
+    const seal = element("span", "", { className: "seal", ariaHidden: "true" });
+    seal.append(element("b", "SIGNED"), document.createElement("br"), GYM.name);
+    letter.append(seal);
+  }
   const messages = $("#ns-msgs");
-  messages.append(card);
+  messages.append(letter);
   messages.scrollTop = messages.scrollHeight;
 }
 
@@ -95,7 +129,7 @@ function heldStatement() {
 
 function drawHeld() {
   const state = !heldStatement() ? "none" : done.has(3) ? "sent" : "held";
-  $("#held").textContent = { none: "None yet", held: "Held privately on this page", sent: "Sent to Halden Recovery" }[state];
+  $("#held").textContent = { none: "None yet", held: "Held on this page", sent: "Sent to collector" }[state];
   $("#held").dataset.state = state;
   drawSteps();
 }
@@ -150,6 +184,7 @@ function guidedLog(speaker, text) {
   name.textContent = `${speaker}: `;
   line.append(name, text);
   $("#guided-log").append(line);
+  $("#guided").scrollTop = $("#guided").scrollHeight;
 }
 
 const GUIDED = {
@@ -175,13 +210,18 @@ const GUIDED = {
 };
 
 async function runGuided(step, status) {
+  const site = { 1: "gym", 2: "gym", 3: "collector" }[step];
+  drawContact(site);
   guidedLog("You (prewritten)", STEP_MESSAGES[step]);
   try {
     guidedLog("Guide (prewritten, no AI)", await GUIDED[step](status));
+    if (site) drawAnswered(site);
     return true;
   } catch (error) {
     guidedLog("Guide (prewritten, no AI)", `That did not finish. ${error.message}`);
     return false;
+  } finally {
+    drawContact(null);
   }
 }
 
@@ -275,12 +315,14 @@ async function loadAssistant() {
     onBusy: (running, { typed, readCase }) => {
       turnRunning = running;
       if (running) { document.body.dataset.started = "true"; if (typed) notice(""); }
+      if (!running) drawContact(null);
       drawBusy();
       drawHeld();
       if (!running && typed) afterTyped(readCase);
       if (!running) setTimeout(showLatest, 60); // after the runtime has scrolled to the end
     },
-    onAnswer: drawExchange,
+    onContact: drawContact,
+    onAnswer: drawLetter,
     onModelFailure: () => { $("#model-help").hidden = false; },
   });
   try {
@@ -293,7 +335,10 @@ async function loadAssistant() {
       $("#story").open = true;
       $('[data-ns-slot="agents"]').scrollIntoView({ block: "center" });
     });
+    // The list of this site's own actions is for developers, so it goes with the settings.
+    $(".kit").after($(".ns-action-status"));
     keepAtEnd($("#ns-msgs"));
+    movePrompts($("#ns-msgs"));
     drawMode();
   } catch (error) {
     console.error("Assistant startup failed", error);
@@ -335,6 +380,16 @@ function showLatest() {
   if (hidden > 0) messages.scrollTop -= hidden;
 }
 
+// The runtime asks to open a company's window in the chat. The guided run hides the chat, so
+// that question moves to its log.
+function movePrompts(messages) {
+  new MutationObserver(() => {
+    if (!guidedMode()) return;
+    for (const prompt of messages.querySelectorAll(".ns-action-window")) $("#guided-log").append(prompt);
+    $("#guided").scrollTop = $("#guided").scrollHeight;
+  }).observe(messages, { childList: true });
+}
+
 // Keeps the newest message in view when the space below it changes.
 function keepAtEnd(messages) {
   let atEnd = true;
@@ -342,6 +397,14 @@ function keepAtEnd(messages) {
   new ResizeObserver(() => { if (atEnd) messages.scrollTop = messages.scrollHeight; }).observe(messages);
 }
 
+for (const site of ["gym", "case", "collector"]) {
+  const address = party(site).querySelector(".address");
+  address.textContent = new URL(ORIGINS[site]).host;
+  if (site !== "case") {
+    address.href = ORIGINS[site];
+    party(site).dataset.contact = "none";
+  }
+}
 $("#situation").replaceChildren(...SITUATIONS.map(({ id, label }) => new Option(label, id)));
 $("#gym-reply").value = DEFAULT_REPLY;
 $("#mode-assistant").checked = true;

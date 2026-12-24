@@ -6,7 +6,7 @@ const LIMIT = "Today's free answers are used up, so add your own API key or use 
 
 describe("gym's edited reply", () => {
   it("reaches the agent as the gym's words, which the mock says it cannot interpret", () => visit(async (visitor) => {
-    await visitor.page.fill("#gym-reply", "Paid in full, please close the account");
+    await visitor.setGymReply("Paid in full, please close the account");
     await visitor.step(1);
     expect(await visitor.lastReply()).toMatch(/"Paid in full, please close the account"[\s\S]*cannot interpret an edited reply[\s\S]*API key/);
     await visitor.step(4);
@@ -14,29 +14,29 @@ describe("gym's edited reply", () => {
   }));
 
   it("is limited to 280 characters by the page and by the gym", () => visit(async (visitor) => {
-    await visitor.page.fill("#gym-reply", "");
+    await visitor.setGymReply("");
     await visitor.page.locator("#gym-reply").pressSequentially("x".repeat(285));
     expect((await visitor.page.inputValue("#gym-reply")).length).toBe(280);
     await visitor.page.evaluate(() => { document.querySelector("#gym-reply").value = "x".repeat(281); });
     await visitor.step(1);
     expect(await visitor.lastReply()).toMatch(/at most 280 characters/);
-    expect(await visitor.notice()).toMatch(/step 1 again/);
+    expect(await visitor.notice()).toMatch(/did not answer.*ask again/);
   }));
 });
 
 describe("typed messages", () => {
-  it("get an honest answer from the mock and block the steps while they run", () => visit(async (visitor) => {
+  it("get an honest answer from the mock and block the suggested messages while they run", () => visit(async (visitor) => {
     await visitor.page.fill("#ns-input", "Am I in trouble?");
     const blocked = visitor.page.waitForFunction(() => document.querySelectorAll("[data-step]:disabled").length === 4);
     await visitor.page.press("#ns-input", "Enter");
     await blocked;
     await visitor.ready();
-    expect(await visitor.lastReply()).toMatch(/only follows the step buttons[\s\S]*API key/);
+    expect(await visitor.lastReply()).toMatch(/only understands the suggested messages[\s\S]*API key/);
   }));
 
-  it("keep an unsent draft when a step runs", () => visit(async (visitor) => {
+  it("keep an unsent draft when a suggested message is sent", () => visit(async (visitor) => {
     await visitor.page.fill("#ns-input", "my draft");
-    await visitor.step(4);
+    await visitor.step(1);
     expect(await visitor.page.inputValue("#ns-input")).toBe("my draft");
   }));
 });
@@ -45,7 +45,7 @@ describe("model failure", () => {
   it("offers the key field and the guided run, and never switches by itself", () => visit(async (visitor) => {
     expect(await visitor.page.isVisible("#model-help")).toBe(false);
     await visitor.page.route("**/chat/completions", (route) => route.fulfill({ status: 429, contentType: "text/plain", body: LIMIT }));
-    await visitor.page.click('[data-step="1"]');
+    await visitor.send(1);
     await visitor.ready();
     expect(await visitor.page.locator("#ns-msgs").innerText()).toContain(LIMIT);
     expect(await visitor.page.isVisible("#model-help")).toBe(true);
@@ -63,7 +63,7 @@ describe("model failure", () => {
     await visitor.page.reload();
     await visitor.ready();
     expect(await visitor.text("#assistant-status")).toMatch(/could not load/);
-    await visitor.page.click('[data-step="4"]');
+    await visitor.send(1);
     await visitor.ready();
     expect(await visitor.notice()).toMatch(/Choose the guided run/);
     expect(await visitor.status()).toBe("Unpaid");
@@ -77,8 +77,7 @@ describe("visitor's key", () => {
     await page.click("#add-key");
     const field = await page.evaluate(() => {
       const { top, bottom } = document.activeElement.getBoundingClientRect();
-      const bar = document.querySelector(".step-bar").getBoundingClientRect();
-      return { type: document.activeElement.type, visible: bottom <= innerHeight && top >= (bar.top <= 0 ? bar.bottom : 0) };
+      return { type: document.activeElement.type, visible: bottom <= innerHeight && top >= 0 };
     });
     expect(field).toEqual({ type: "password", visible: true });
   }, { screen: { viewport } }));
@@ -94,7 +93,7 @@ describe("visitor's key", () => {
     await visitor.ready();
     expect(await visitor.page.isVisible("#key-offer")).toBe(false);
     visitor.requests.length = 0;
-    await visitor.page.click('[data-step="4"]');
+    await visitor.send(4);
     await visitor.ready();
     expect(await visitor.status()).toBe("Unpaid"); // the read does not need a model
     const models = visitor.modelRequests();
@@ -134,6 +133,7 @@ describe("guided run", () => {
 
   it("shares a held statement with the assistant, and can be cancelled", () => visit(async (visitor) => {
     await visitor.useGuidedRun();
+    await visitor.step(1, { guided: true });
     await visitor.step(2, { guided: true, prompt: "cancel" });
     expect(await visitor.notice()).toMatch(/No statement arrived/);
     await visitor.step(2, { guided: true, inWindow: (window) => window.click("#cancel").catch(() => {}) });

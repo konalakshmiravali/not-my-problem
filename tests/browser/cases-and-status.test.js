@@ -6,7 +6,7 @@ const { origins, visit } = useBrowser();
 describe("cases", () => {
   it("keep their number and true status on reload, and start clean after a reset", () => visit(async (visitor) => {
     const caseNumber = await visitor.caseNumber();
-    await visitor.page.fill("#gym-reply", "Something else");
+    await visitor.setGymReply("Something else");
     await visitor.roundTrip();
     await visitor.page.reload();
     await visitor.ready();
@@ -44,6 +44,7 @@ describe("cases", () => {
     expect(codes.filter((code) => code === 201).length).toBeGreaterThanOrEqual(9);
     const caseNumber = await visitor.caseNumber();
     if (codes.at(-1) === 429) {
+      await visitor.openStory();
       await visitor.page.click("#new-case");
       await visitor.ready();
       expect(await visitor.notice()).toMatch(/could not be started\. Too many new cases/);
@@ -92,9 +93,9 @@ describe("status", () => {
     let asked = 0;
     await visitor.page.route("**/chat/completions", async (route) => { asked += 1; await released; await route.continue(); });
     await visitor.page.evaluate(() => { document.querySelector("#status").textContent = "old"; });
-    await visitor.page.click('[data-step="4"]');
+    await visitor.send(4);
     await visitor.page.waitForFunction(() => document.querySelector("#status").textContent === "Unpaid");
-    // Every step stays off until the message ends.
+    // Every suggested message stays off until the message ends.
     expect(await visitor.page.locator("[data-step]:disabled").count()).toBe(4);
     await expect.poll(() => asked).toBe(1);
     release();

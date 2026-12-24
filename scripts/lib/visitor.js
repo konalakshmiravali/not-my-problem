@@ -68,6 +68,11 @@ export class Visitor {
     return this.page.locator("#ns-msgs .ns-msg.bot:not(.ns-consent)").filter({ hasNot: this.page.locator(".ns-private-value") }).last().innerText();
   }
 
+  // The newest letter in the chat: a company's own words.
+  letter() {
+    return this.page.locator("#ns-msgs .exchange").last().innerText();
+  }
+
   statement() {
     return this.page.evaluate(() => window.__nsweb.engine.slyData.payment_statement || null);
   }
