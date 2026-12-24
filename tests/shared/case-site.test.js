@@ -161,9 +161,9 @@ describe("scripted stand-in", () => {
     expect(content).toMatch(/API key/);
   });
 
-  it("says it only follows the step buttons when the visitor types", () => {
-    expect(ask("Am I in trouble?").content).toMatch(/only follows the step buttons.*API key/);
-    expect(ask("hello", [], []).content).toMatch(/only follows the step buttons/);
+  it("says it only understands the suggested messages when the visitor types", () => {
+    expect(ask("Am I in trouble?").content).toMatch(/only understands the suggested messages.*API key/);
+    expect(ask("hello", [], []).content).toMatch(/only understands the suggested messages/);
   });
 
   it("does not call a failed read Closed", () => {

@@ -10,14 +10,10 @@ const $ = (selector) => document.querySelector(selector);
 const stepButtons = [...document.querySelectorAll("[data-step]")];
 
 const RETRY = {
-  1: "The gym did not answer. You can run step 1 again.",
-  2: "No statement arrived. You can run step 2 again. Confirm within 90 seconds of starting the step.",
-  3: "The collector did not take the statement. You can run step 3 again.",
-};
-const NEXT = {
-  1: "This is unsigned, so it is not proof. Next: step 2.",
-  2: "The signed statement is held on this page. Next: step 3.",
-  3: "The status above changes only when step 4 reads the collector's record.",
+  1: "The gym's agent did not answer. You can ask again.",
+  2: "No statement arrived. You can ask again. Confirm in the gym's window within 90 seconds.",
+  3: "The collector did not take the statement. You can send it again.",
+  4: "The status could not be confirmed. You can ask again.",
 };
 
 let record = null; // the case, as the collector returned it when the page loaded
@@ -27,29 +23,33 @@ let guidedStatement = null;
 let busy = true;
 let turnRunning = false;
 let gymReply = null; // what the gym's front desk said on this page
-const done = new Set(); // the steps that succeeded
+const done = new Set(); // the suggested messages that succeeded, by step
 
 function drawBusy() {
   const blocked = busy || turnRunning;
   for (const button of stepButtons) button.disabled = blocked || !record;
+  $("#ask").dataset.busy = String(blocked);
   $("#new-case").disabled = blocked;
   document.body.dataset.ready = String(!blocked);
   drawSteps();
 }
 
-// The next step follows from what has happened, so "New chat" or a new statement moves
-// it back as needed.
+// Suggests the next message and keeps the earlier ones under "Ask again". The next step
+// follows from what has happened, so "New chat" or a new statement moves it back as needed.
 function drawSteps() {
   const held = Boolean(heldStatement());
   const finished = { 1: done.has(1) || held, 2: held || done.has(3), 3: done.has(3), 4: done.has(4) };
   const next = done.has(4) ? null : [1, 2, 3, 4].find((step) => !finished[step]);
   for (const button of stepButtons) {
     const step = Number(button.dataset.step);
-    button.dataset.state = step === next ? "next" : finished[step] ? "done" : "later";
-    if (step === next) button.setAttribute("aria-current", "step");
-    else button.removeAttribute("aria-current");
-    button.title = finished[step] ? "Done. You can run it again." : "";
+    const state = step === next ? "next" : finished[step] ? "done" : "later";
+    if (button.dataset.state === state) continue;
+    button.dataset.state = state;
+    const place = $({ next: "#suggested", done: "#again", later: "#later" }[state]);
+    place.insertBefore(button, [...place.querySelectorAll("[data-step]")].find((one) => one.dataset.step > step) || null);
   }
+  $("#suggested").hidden = next === null;
+  $("#again").hidden = !Object.values(finished).some(Boolean);
 }
 
 function finish(step) {
@@ -64,29 +64,29 @@ function notice(text) {
   $("#notice").textContent = text;
 }
 
-// Drawn from the company's own answer, so it stays right even when an agent misquotes it.
-function drawAnswer(step) {
-  const { company, exact_words } = lastAnswer();
-  notice(`${company}'s exact words: "${exact_words}" ${NEXT[step]}`);
+const LABELS = { 1: ["unsigned", "Unsigned reply"], 2: ["signed", "Signed statement"], 3: ["decision", "Decision"] };
+
+function element(tag, text = "", props = {}) {
+  return Object.assign(document.createElement(tag), { textContent: text }, props);
 }
 
-const WORDS = {
-  1: ["#gym-words", "unsigned", "Unsigned reply"],
-  2: ["#gym-words", "signed", "Signed statement"],
-  3: ["#collector-words", "decision", "Decision"],
-};
-
-// Puts a company's latest words on its record.
-function drawWords() {
-  const { ok, step, exact_words } = lastAnswer();
-  if (!ok) return;
+// Shows in the chat what a company's agent was asked and what that company said. The
+// answer comes from the company's own site, so it stays right even if an agent misquotes it.
+function drawExchange(asked, { step, company, exact_words }) {
   if (step === 1) gymReply = exact_words;
-  const [place, kind, label] = WORDS[step];
-  const box = $(place);
-  box.querySelector(".tag").textContent = label;
-  box.querySelector(".tag").dataset.kind = kind;
-  box.querySelector("blockquote").textContent = exact_words;
-  box.hidden = false;
+  const card = element("div", "", { className: "exchange" });
+  card.dataset.company = step === 3 ? "collector" : "gym";
+  const question = element("p", "", { className: "asked" });
+  question.append(element("strong", `Your assistant asked ${company}'s agent: `), asked);
+  const [kind, label] = LABELS[step];
+  const tag = element("span", label, { className: "tag" });
+  tag.dataset.kind = kind;
+  const answer = element("p", "", { className: "answered" });
+  answer.append(element("strong", `${company}'s agent answered`), tag, element("q", exact_words));
+  card.append(question, answer);
+  const messages = $("#ns-msgs");
+  messages.append(card);
+  messages.scrollTop = messages.scrollHeight;
 }
 
 function heldStatement() {
@@ -96,7 +96,7 @@ function heldStatement() {
 function drawHeld() {
   const state = !heldStatement() ? "none" : done.has(3) ? "sent" : "held";
   $("#held").textContent = { none: "None yet", held: "Held privately on this page", sent: "Sent to Halden Recovery" }[state];
-  $(".slip").dataset.state = state;
+  $("#held").dataset.state = state;
   drawSteps();
 }
 
@@ -105,14 +105,12 @@ function drawStatus(code) {
   const { label, confirmed } = describeStatus(code);
   const stamp = $("#status");
   const changed = confirmed && stamp.dataset.status !== "UNKNOWN" && stamp.dataset.status !== code;
-  for (const place of [stamp, $("#bar-status")]) {
-    place.textContent = label;
-    place.dataset.status = confirmed ? code : "UNKNOWN";
-  }
+  stamp.textContent = label;
+  stamp.dataset.status = confirmed ? code : "UNKNOWN";
   stamp.classList.toggle("stamped", changed);
   $("#ending").textContent = `${gymReply === DEFAULT_REPLY ? "Zero didn't mean paid. " : ""}The signed date closed it.`;
   $("#ending").hidden = code !== "CLOSED";
-  $("#status-time").textContent = confirmed ? `Read from the collector's record at ${new Date().toLocaleTimeString()}` : "";
+  $("#status-time").textContent = confirmed ? `Read at ${new Date().toLocaleTimeString()}` : "";
 }
 
 function drawCase() {
@@ -158,6 +156,7 @@ const GUIDED = {
   1: async () => {
     const result = await askGym(privateData());
     recordAnswer("front_desk_reply", result);
+    gymReply = result.reply;
     return explainReply(result.reply);
   },
   2: async () => {
@@ -179,7 +178,6 @@ async function runGuided(step, status) {
   guidedLog("You (prewritten)", STEP_MESSAGES[step]);
   try {
     guidedLog("Guide (prewritten, no AI)", await GUIDED[step](status));
-    if (step !== 4) drawWords();
     return true;
   } catch (error) {
     guidedLog("Guide (prewritten, no AI)", `That did not finish. ${error.message}`);
@@ -190,39 +188,46 @@ async function runGuided(step, status) {
 async function runStep(step) {
   if (busy || turnRunning) return;
   busy = true;
+  document.body.dataset.started = "true";
   drawBusy();
   notice("");
+  $(".panel").scrollIntoView({ block: "nearest" });
   try {
     if (step === 3 && !heldStatement()) {
-      notice("You have no signed statement yet. Run step 2 to get one from the gym.");
+      notice("You have no signed statement yet. Ask the gym for one first.");
       return;
     }
     // Read the record first, so no model can delay or change the status.
     const status = step === 4 ? await readStatus() : null;
-    if (step === 4 && !status) notice("The status could not be confirmed. You can run step 4 again.");
     const before = heldStatement();
-    // The runtime asks for permission in the chat, so bring it into view. Step 4 changes
-    // the stamp instead.
-    if (step === 4) $(".stamp-row").scrollIntoView({ block: "center" });
-    else if (guidedMode()) $("#guided").scrollIntoView({ block: "start" });
-    else if (assistant) $('[data-ns-slot="chat"]').scrollIntoView({ block: "start" });
     let worked;
     if (guidedMode()) worked = await runGuided(step, status);
     else if (assistant) worked = await assistant.run(step, STEP_MESSAGES[step]);
     else throw new Error("The assistant could not load. Choose the guided run.");
     if (step === 2) worked = Boolean(heldStatement()) && heldStatement() !== before;
-    if (step !== 4) worked ? drawAnswer(step) : notice(RETRY[step]);
-    if (step === 4 ? status : worked) finish(step);
+    if (step === 4) worked = Boolean(status);
+    if (worked) finish(step);
+    else notice(RETRY[step]);
   } catch (error) {
     notice(error.message);
   } finally {
     busy = false;
     drawHeld();
     drawBusy();
-    // The answer makes the step bar taller, which pushes the chat down. Bring the chat
-    // back, unless the visitor has scrolled up to the records.
-    if (step !== 4 && assistant && !guidedMode() && $(".step-bar").getBoundingClientRect().top <= 0) $('[data-ns-slot="chat"]').scrollIntoView({ block: "nearest" });
   }
+}
+
+// After a message in the visitor's own words, the page looks at what happened. It reads the
+// record itself, so the status never comes from the assistant's text.
+async function afterTyped(readCase) {
+  busy = true;
+  drawBusy();
+  const answer = lastAnswer();
+  if (answer.ok) finish(answer.step);
+  if (readCase && await readStatus()) finish(4);
+  busy = false;
+  drawHeld();
+  drawBusy();
 }
 
 async function newCase() {
@@ -260,18 +265,39 @@ async function loadCase() {
 async function loadAssistant() {
   const loading = new Assistant({
     privateData: () => (record ? privateData() : {}),
-    onBusy: (running) => { turnRunning = running; drawWords(); drawBusy(); drawHeld(); },
+    takeOver: (message) => {
+      const step = Number(Object.keys(STEP_MESSAGES).find((key) => STEP_MESSAGES[key] === message));
+      if (!step || busy) return false;
+      $("#ns-input").value = "";
+      runStep(step);
+      return true;
+    },
+    onBusy: (running, { typed, readCase }) => {
+      turnRunning = running;
+      if (running) { document.body.dataset.started = "true"; if (typed) notice(""); }
+      drawBusy();
+      drawHeld();
+      if (!running && typed) afterTyped(readCase);
+      if (!running) setTimeout(showLatest, 60); // after the runtime has scrolled to the end
+    },
+    onAnswer: drawExchange,
     onModelFailure: () => { $("#model-help").hidden = false; },
   });
   try {
     await loading.start();
     assistant = loading;
-    $("#assistant-status").textContent = "Assistant connected to this page.";
+    $("#assistant-status").hidden = true;
     $("#key-offer").hidden = !assistant.scripted;
     $("#ns-newchat").addEventListener("click", () => setTimeout(drawHeld));
+    $("#ns-devtoggle").addEventListener("click", () => {
+      $("#story").open = true;
+      $('[data-ns-slot="agents"]').scrollIntoView({ block: "center" });
+    });
+    keepAtEnd($("#ns-msgs"));
+    drawMode();
   } catch (error) {
     console.error("Assistant startup failed", error);
-    $("#assistant-status").textContent = "The assistant could not load. You can still use the guided run.";
+    $("#assistant-status").textContent = "Your assistant could not load. You can still use the guided run, under \"Try another story\".";
     $("#model-help").hidden = false;
   }
 }
@@ -287,26 +313,46 @@ function openKeySettings() {
 // The story she tells depends on what really happened.
 function drawStory() {
   if (situation === DEFAULT_SITUATION) return;
-  $("#headline").textContent = "She says she paid. Then the gym sold the debt.";
+  $("#headline").textContent = "You are Maya. You say you paid your last gym bill.";
   $("#story-note").textContent = `This story: ${SITUATIONS.find((one) => one.id === situation).label.toLowerCase()}.`;
 }
 
+// Suggested messages sit above the typing box, or below the log in the guided run.
 function drawMode() {
   $("#guided").hidden = !guidedMode();
+  const typing = $(".ns-inputbar");
+  if (typing && !guidedMode()) typing.before($("#ask"));
+  else $(".panel").append($("#ask"));
+}
+
+// The assistant's reply can push the company's own words out of a small screen, so the
+// conversation stops at the newest card when both do not fit.
+function showLatest() {
+  const messages = $("#ns-msgs");
+  const latest = [...messages.children].findLast((one) => one.matches(".exchange, .ns-msg.user"));
+  if (!latest?.matches(".exchange")) return;
+  const hidden = messages.getBoundingClientRect().top + 8 - latest.getBoundingClientRect().top;
+  if (hidden > 0) messages.scrollTop -= hidden;
+}
+
+// Keeps the newest message in view when the space below it changes.
+function keepAtEnd(messages) {
+  let atEnd = true;
+  messages.addEventListener("scroll", () => { atEnd = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 40; });
+  new ResizeObserver(() => { if (atEnd) messages.scrollTop = messages.scrollHeight; }).observe(messages);
 }
 
 $("#situation").replaceChildren(...SITUATIONS.map(({ id, label }) => new Option(label, id)));
 $("#gym-reply").value = DEFAULT_REPLY;
 $("#mode-assistant").checked = true;
-for (const button of stepButtons) button.addEventListener("click", () => runStep(Number(button.dataset.step)));
+for (const button of stepButtons) {
+  button.textContent = STEP_MESSAGES[button.dataset.step];
+  button.addEventListener("click", () => { $("#again").open = false; runStep(Number(button.dataset.step)); });
+}
 for (const radio of document.querySelectorAll("[name=mode]")) radio.addEventListener("change", drawMode);
 $("#new-case").addEventListener("click", newCase);
 $("#use-guided").addEventListener("click", () => { $("#mode-guided").checked = true; drawMode(); $("#model-help").hidden = true; });
 for (const button of [$("#add-key"), $("#use-key")]) button.addEventListener("click", openKeySettings);
-// The chat fills the space the step bar leaves.
-new ResizeObserver(([bar]) => {
-  document.documentElement.style.setProperty("--bar", `${Math.ceil(bar.borderBoxSize[0].blockSize)}px`);
-}).observe($(".step-bar"));
 drawBusy();
 drawMode();
 await Promise.all([loadCase(), loadAssistant()]);

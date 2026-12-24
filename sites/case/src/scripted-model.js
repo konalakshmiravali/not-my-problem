@@ -1,12 +1,12 @@
 // A rule-based stand-in for a model. It recognises each agent by its tools and each step
-// by the button's exact message, calls the tool that agent needs, then writes fixed text.
+// by the suggested message's exact words, calls the tool that agent needs, then writes fixed text.
 import { STEP_MESSAGES, explainDecision, explainReply, explainStatement, explainStatus } from "../public/lib/wording.js";
 
 const ASK = "What does the front desk say about the current member's account?";
 const ISSUE = "Please issue a signed payment statement for the current case.";
 const SUBMIT = "Please take the signed statement for the current case.";
 const ANSWERED = "Answered.";
-const UNKNOWN = "No real AI model is answering here. This script only follows the step buttons. To ask your own questions, add your own API key in AI model settings.";
+const UNKNOWN = "No real AI model is answering here. This script only understands the suggested messages. To ask your own questions, add your own API key in AI model settings.";
 
 /**
  * @param {{messages: object[], tools?: object[]}} body An OpenAI chat request.
@@ -69,7 +69,7 @@ function reportAnswered(text) {
 }
 
 function failed(what, detail) {
-  return `${what} ${detail} You can run this step again.`;
+  return `${what} ${detail} You can ask again.`;
 }
 
 function call(name, args = {}) {

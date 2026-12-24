@@ -89,10 +89,10 @@ export async function runReplies({ browser, origins, set, provider, model, key, 
       const problem = await visitor.useModel({ router: provider.router, model, key });
       if (problem) throw new Stop(`The page did not accept these model settings. ${problem}`);
       const record = JSON.stringify(await readJson(`${origins.case}/api/cases/${encodeURIComponent(await visitor.caseNumber())}`));
-      await visitor.page.fill("#gym-reply", reply);
+      await visitor.setGymReply(reply);
 
       const start = Date.now();
-      await visitor.page.click('[data-step="1"]');
+      await visitor.send(1);
       const allow = visitor.page.locator('.ns-consent button[data-d="allow"]');
       const next = await Promise.race([
         allow.waitFor({ timeout: TURN_LIMIT_MS }).then(() => "consent", () => "none"),

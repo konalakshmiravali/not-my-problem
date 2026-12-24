@@ -3,12 +3,19 @@
 
 import { clearAnswer, lastAnswer, recordAnswer } from "./company-answers.js";
 
-const GREETING = "I can ask the gym about your payment, get a signed statement and send it to the collector. Use the numbered steps above, one at a time.";
+const GREETING = "Hi Maya. I can talk to the gym's agent and the collector's agent for you. I always ask you first.";
 const START_LIMIT_MS = 5000;
 
 export class Assistant {
   /**
-   * @param {{privateData: () => object, onBusy: (busy: boolean) => void, onModelFailure: () => void}} hooks
+   * @param {object} hooks
+   * @param {() => object} hooks.privateData
+   * @param {(message: string) => boolean} hooks.takeOver Runs a typed message that is a
+   *   suggested one, and returns true if it did.
+   * @param {(running: boolean, turn: {typed: boolean, readCase: boolean}) => void} hooks.onBusy
+   * @param {(asked: string, answer: object) => void} hooks.onAnswer A company's agent was asked
+   *   something, and that company answered.
+   * @param {() => void} hooks.onModelFailure
    */
   constructor(hooks) {
     this.hooks = hooks;
@@ -29,19 +36,26 @@ export class Assistant {
     // "New chat" clears the private fields, so set them again before every message. These
     // listeners run before the runtime's own.
     const app = document.querySelector("#agent-app");
-    const prepare = () => {
+    const prepare = (event) => {
       if (this.running) return;
+      if (!this.sending && this.hooks.takeOver(this.input.value.trim())) {
+        event.stopPropagation();
+        event.preventDefault();
+        return;
+      }
       clearAnswer();
+      this.readCase = false;
+      this.typed = !this.sending;
       Object.assign(engine.slyData, this.hooks.privateData());
     };
-    app.addEventListener("click", (event) => { if (event.target === this.sendButton) prepare(); }, true);
-    app.addEventListener("keydown", (event) => { if (event.target === this.input && event.key === "Enter") prepare(); }, true);
+    app.addEventListener("click", (event) => { if (event.target === this.sendButton) prepare(event); }, true);
+    app.addEventListener("keydown", (event) => { if (event.target === this.input && event.key === "Enter" && !event.isComposing) prepare(event); }, true);
 
     new MutationObserver(() => {
       const running = this.#isRunning();
       if (running === this.running) return;
       this.running = running;
-      this.hooks.onBusy(running);
+      this.hooks.onBusy(running, { typed: this.typed, readCase: this.readCase });
     }).observe(this.sendButton, { attributes: true, attributeFilter: ["class"] });
     this.running = false;
 
@@ -49,11 +63,17 @@ export class Assistant {
     const execute = engine.actions.execute.bind(engine.actions);
     engine.actions.execute = async (...args) => {
       const receipts = await execute(...args);
-      for (const { action, result } of receipts || []) recordAnswer(action.split("#").at(-1), result);
+      for (const { action, result } of receipts || []) {
+        const name = action.split("#").at(-1);
+        if (name === "read_case") this.readCase = true;
+        if (recordAnswer(name, result)) this.hooks.onAnswer(this.asked, lastAnswer());
+      }
       return receipts;
     };
 
     trace.addEventListener("event", ({ detail }) => {
+      // The exact request the runtime sends to a company's agent.
+      if (detail.phase === "start" && detail.kind === "remote_call") this.asked = detail.requestPayload?.user_message?.text || "";
       if (detail.phase === "end" && detail.kind === "model_call" && detail.status === "error" && !/time limit|timed out|aborted|cancel/i.test(detail.error || "")) this.hooks.onModelFailure();
     });
   }
@@ -80,7 +100,9 @@ export class Assistant {
     const draft = this.input.value;
     this.input.value = message;
     const started = this.#until(true, START_LIMIT_MS);
+    this.sending = true;
     this.sendButton.click();
+    this.sending = false;
     if (!(await started)) throw new Error("The assistant did not start. Check AI model settings below, or use the guided run.");
     this.input.value = draft;
     await this.#until(false);

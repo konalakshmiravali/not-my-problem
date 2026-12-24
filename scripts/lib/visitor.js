@@ -76,8 +76,35 @@ export class Visitor {
     return this.requests.filter(({ url, method }) => url.includes("/chat/completions") && method === "POST");
   }
 
+  // Opens the controls under the chat that change the made-up story.
+  async openStory() {
+    if (!(await this.page.locator("#story").evaluate((story) => story.open))) await this.page.click("#story > summary");
+  }
+
+  async setGymReply(text) {
+    await this.openStory();
+    await this.page.fill("#gym-reply", text);
+  }
+
+  /**
+   * Sends one of the four suggested messages: with its button when the page shows it, or
+   * by typing it when the page would not suggest it yet.
+   */
+  async send(step) {
+    const button = this.page.locator(`[data-step="${step}"]`);
+    const state = await button.getAttribute("data-state");
+    if (state === "later") {
+      await this.page.fill("#ns-input", await button.textContent());
+      await this.page.press("#ns-input", "Enter");
+      return;
+    }
+    if (state === "done") await this.page.click("#again > summary");
+    await button.click();
+  }
+
   async newCase(situation) {
     const before = await this.caseNumber();
+    await this.openStory();
     await this.page.selectOption("#situation", situation);
     await this.page.click("#new-case");
     await this.page.waitForFunction((old) => {
@@ -124,11 +151,12 @@ export class Visitor {
   }
 
   async useGuidedRun() {
+    await this.openStory();
     await this.page.check("#mode-guided");
   }
 
   /**
-   * Runs one step to its end.
+   * Sends one suggested message and waits for its end.
    *
    * @param {number} step
    * @param {object} [options]
@@ -138,7 +166,7 @@ export class Visitor {
    * @param {(window: import("playwright-core").Page) => Promise<void>} [options.inWindow] What the visitor does there.
    */
   async step(step, { guided = false, consent = "allow", prompt = "open", inWindow = confirmWindow } = {}) {
-    await this.page.click(`[data-step="${step}"]`);
+    await this.send(step);
     if (step !== 4 && !guided) {
       await this.page.locator(`.ns-consent button[data-d="${consent}"]`).click();
       if (consent === "decline") return this.ready();

@@ -12,15 +12,15 @@ export const STEP_MESSAGES = {
 
 export function explainReply(reply) {
   if (reply !== DEFAULT_REPLY) return `The gym says: "${reply}" This wording is prewritten and cannot interpret an edited reply. To have a real model read it, add your own API key.`;
-  return `The gym says: "${DEFAULT_REPLY}" Zero can mean paid, or it can mean the gym sold the account. The collector needs a record of the payment and the date it cleared, in a signed statement. So when did the payment clear? Use step 2 to ask the gym.`;
+  return `The gym says: "${DEFAULT_REPLY}" Zero can mean paid, or it can mean the gym sold the account. The collector needs a record of the payment and the date it cleared, in a signed statement. So when did the payment clear?`;
 }
 
 export function explainStatement(message) {
-  return `The gym's answer: ${message} The signed statement is held privately on this page. Use step 3 to send it to the collector.`;
+  return `The gym's answer: ${message} The signed statement is held privately on this page. Next, I can send it to the collector.`;
 }
 
 export function explainDecision(words) {
-  return `The collector's answer: ${words} This page changes the status only after reading the collector's record. Use step 4.`;
+  return `The collector's answer: ${words} The status changes only after the collector's record is read again.`;
 }
 
 export function explainStatus(status) {
