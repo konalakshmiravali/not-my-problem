@@ -61,8 +61,8 @@ Groups 1 to 7 need no input from the author and are built and tested locally in 
 
 - [x] 8.1 Author runs `npm run go-no-go` with their Cloudflare login; verify the report shows three consecutive hosted round trips ending in Closed, a slow customer recovering by reissue, and the free plan in use
 - [x] 8.2 Verify the same report shows the official check on the hosted case site with no failures
-- [ ] 8.3 Author runs steps 1 to 4 once on the hosted site with their own model key; verify the agent asks when the payment cleared, and that a reply edited to include a date changes its next question, or record this as untested
-- [ ] 8.4 Write a one-page go/no-go note; verify it separates what the mock proved from what a real model did
+- [x] 8.3 Author runs steps 1 to 4 once on the hosted site with their own model key; verify the agent asks when the payment cleared, and that a reply edited to include a date changes its next question, or record this as untested
+- [x] 8.4 Write a one-page go/no-go note; verify it separates what the mock proved from what a real model did
 
 ## Workflow follow-up
 

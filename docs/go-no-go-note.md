@@ -1,8 +1,8 @@
-# Go/no-go note: draft
+# Go/no-go note
 
 For the decision on 27 December 2026. Results are from 24 December, on hosted Cloudflare.
 
-**Where it stands:** go for the path between the three companies. A real model completed the full run, but made two mistakes. Both have a fix that still needs a hosted run with a real model.
+**Recommendation: go.** The path between the three companies works on hosted Cloudflare, and a real model passed all three tests after two fixes. The author makes the final decision.
 
 ## What the scripted stand-in proved
 
@@ -18,7 +18,9 @@ The first three rows are from the author's computer: see the [report](reports/20
 
 ## What a real model did
 
-One run of each test on 24 December, with `openai/gpt-oss-120b` through Groq, before the fixes below.
+### First run, before the fixes
+
+One run of each test on 24 December, with `openai/gpt-oss-120b` through Groq.
 
 | Test | Result |
 | --- | --- |
@@ -30,7 +32,7 @@ Steps 1 and 4 took about 2 to 5 seconds. Steps 2 and 3 took 16 and 20 seconds, i
 
 The wrong date did not affect the signed statement or the collector's decision, because code handles both.
 
-**Fixes made, not yet tried with a real model:**
+### Fixes
 
 - The page now shows each company's exact words, taken by code from the company's answer.
 - The assistant reads the same exact answer directly, not through another agent.
@@ -39,9 +41,27 @@ The wrong date did not affect the signed statement or the collector's decision, 
 
 The assistant can still misquote in its own sentence. The exact words on the page stay right when it does.
 
+### Second run, on the redeployed site
+
+The report did not name the model. Every date, amount and code in the replies matched the company's exact words.
+
+| Test | Result |
+| --- | --- |
+| Reply "Balance: zero." | Pass. It asked "When did the payment clear?" |
+| Reply "Paid. Cleared 3 March 2026." | Pass. It did not ask for the date, and said a signed statement is still needed |
+| Full run | Pass. The status stayed Unpaid until step 4, then changed to Closed |
+
+Replies to steps 1 and 4 took about 2 to 5 seconds. Steps 2 and 3 took 16 and 24 seconds, including the visitor's clicks.
+
+Two things to follow up:
+
+- Step 2 worked on the third try. The report does not say why the first two did not.
+- In the second test, the assistant added that "a zero balance could be from the sale", although the gym had not mentioned a zero balance.
+
 ## What these results do not cover
 
-- One run of each test does not show how often a model gets it right.
+- One passing run of each test does not show how often a model gets it right. The varied-reply evaluation will.
+- The five scripted checks in the first table ran before the fixes. No report from the redeployed site has been recorded.
 - The site's default model, `alibaba/qwen3.8-flash`, has not been tried.
 - The official check skipped its one real-model request, because no key was set.
 - The gym and collector have not been put through the official check, and have no chat. The contest's first stage judges whether "the Project is a conforming open agentic website". No rule found so far says every site must pass.
