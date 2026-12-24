@@ -21,7 +21,7 @@
 
 ## 4. Real-model run (needs the author's key and agreement)
 
-- [ ] 4.1 Run the practice set; adjust instructions if needed and repeat until all 8 pass
+- [x] 4.1 Run the practice set; adjust instructions if needed and repeat until all 8 pass
 - [ ] 4.2 Run the scored set once; verify at least 18 of 20 pass and the author confirms no answer calls the debt closed
 - [ ] 4.3 Redeploy the collector and case site; verify the go/no-go run passes and three practice replies behave the same on the hosted site
 
