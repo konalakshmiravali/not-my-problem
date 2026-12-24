@@ -1,0 +1,21 @@
+{
+  "start": 0.8,
+  "lines": [
+    { "id": "01", "gap": 0.5, "say": "Maya left her gym, and paid her last bill. Eighty-nine dollars. Done.", "show": ["Maya left her gym and paid her last bill.", "$89. Done."] },
+    { "id": "02", "gap": 1.0, "say": "Then a letter arrives, from a company she has never heard of. It says she still owes eighty-nine dollars.", "show": ["Then a letter arrives, from a company she has never heard of.", "It says she still owes $89."] },
+    { "id": "03", "gap": 0.4, "say": "She asks the gym. Not my problem. We sold the account.", "show": ["She asks the gym.", "“Not my problem. We sold the account.”"] },
+    { "id": "04", "gap": 0.6, "say": "She asks the collector. Not my problem. Our file says you owe.", "show": ["She asks the collector.", "“Not my problem. Our file says you owe.”"] },
+    { "id": "05", "gap": 1.0, "say": "Nobody is lying. Nobody will help.", "show": ["Nobody is lying.", "Nobody will help."] },
+    { "id": "06", "gap": 0.9, "say": "The easy way out is to pay twice. And she's not alone. Being chased for money you don't owe is America's most common debt collection complaint.", "show": ["The easy way out is to pay twice.", "And she's not alone.", "Being chased for money you don't owe is America's most common debt collection complaint."] },
+    { "id": "07", "gap": 1.2, "say": "So Maya hands it to her agent.", "show": ["So Maya hands it to her agent."] },
+    { "id": "08", "gap": 0.5, "say": "It asks the gym, and the gym says: Balance, zero. For a second, it sounds like it's over.", "show": ["It asks the gym, and the gym says: “Balance: zero.”", "For a second, it sounds like it's over."] },
+    { "id": "09", "gap": 3.0, "say": "But zero could also mean the gym sold her debt. Her agent catches that, and asks: when did the payment clear?", "show": ["But zero could also mean the gym sold her debt.", "Her agent catches that, and asks: when did the payment clear?"] },
+    { "id": "10", "gap": 0.9, "say": "Now the gym has to check its records, and sign its name to the answer.", "show": ["Now the gym has to check its records and sign its name to the answer."] },
+    { "id": "11", "gap": 0.6, "say": "The third of March. A week before the sale. Maya finally has proof, not a promise.", "show": ["3 March. A week before the sale.", "Maya finally has proof, not a promise."] },
+    { "id": "12", "gap": 2.4, "say": "Her agent takes it to the collector.", "show": ["Her agent takes it to the collector."] },
+    { "id": "13", "gap": 2.6, "say": "The collector doesn't have to trust Maya, or an A.I. Its own code checks the gym's signature.", "show": ["The collector doesn't have to trust Maya, or an AI.", "Its own code checks the gym's signature."] },
+    { "id": "14", "gap": 0.9, "say": "Closed.", "show": ["Closed."] },
+    { "id": "15", "gap": 0.9, "say": "Zero didn't mean paid. The signed date closed it.", "show": ["Zero didn't mean paid.", "The signed date closed it."] },
+    { "id": "16", "gap": 2.6, "say": "Two companies said: not my problem. Maya's agent got them to agree. And she didn't pay twice.", "show": ["Two companies said “not my problem”.", "Maya's agent got them to agree.", "And she didn't pay twice."] }
+  ]
+}
