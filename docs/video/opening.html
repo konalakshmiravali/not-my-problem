@@ -1,0 +1,77 @@
+<!doctype html>
+<!--
+  The opening card for the submission video. Open this file in Chrome. It is not deployed.
+  Space or click: first the letter arrives, then the case site opens. R: start again.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Not My Problem</title>
+    <style>
+      /* One unit is 1% of a 16:9 frame that fits the window. */
+      :root { --u: min(1vw, 1.7778vh); --serif: Georgia, "Iowan Old Style", "Times New Roman", serif; }
+      * { box-sizing: border-box; margin: 0; }
+      body { height: 100vh; overflow: hidden; display: grid; place-items: center; background: #f3ecdd; color: #2a2520; font: calc(1.7 * var(--u))/1.45 system-ui, sans-serif; cursor: default; transition: opacity 0.4s; }
+      body.leaving { opacity: 0; }
+      .frame { position: relative; width: calc(100 * var(--u)); height: calc(56.25 * var(--u)); }
+      .paper { position: absolute; background: #fffdf6; border: 1px solid #d3c7af; border-top: calc(0.9 * var(--u)) solid var(--company); padding: calc(3 * var(--u)); box-shadow: 0 calc(0.6 * var(--u)) calc(2.2 * var(--u)) rgb(70 50 20 / 26%); }
+      .paper h1 { font: 700 calc(3 * var(--u))/1.2 var(--serif); color: var(--company); }
+      .amount { font: 700 calc(6.6 * var(--u))/1.15 var(--serif); }
+
+      /* Maya's own note, not a receipt: she knows she paid, but cannot prove it to the collector. */
+      .todo { --company: #c9a227; left: calc(5 * var(--u)); top: calc(8 * var(--u)); width: calc(39 * var(--u)); height: calc(36 * var(--u)); transform: translateX(calc(25.5 * var(--u))) rotate(-2deg); background: #fff8d6; transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.3, 1); }
+      body[data-shot="2"] .todo { transform: rotate(-3deg); }
+      .todo h1 { color: #2a2520; }
+      .todo ul { list-style: none; padding: 0; margin-top: calc(1.6 * var(--u)); font: calc(2.4 * var(--u))/1.35 var(--serif); }
+      .todo li { position: relative; padding: calc(1 * var(--u)) 0 calc(1 * var(--u)) calc(4.4 * var(--u)); border-bottom: 1px solid #dccf98; }
+      .todo li::before { content: "✓"; position: absolute; left: 0; top: calc(0.4 * var(--u)); color: #17613a; font: 700 calc(3.2 * var(--u))/1.2 system-ui, sans-serif; }
+      .todo strong { display: block; font-size: calc(5.4 * var(--u)); line-height: 1.15; }
+
+      .letter { --company: #38405a; left: calc(46 * var(--u)); top: calc(6 * var(--u)); width: calc(48 * var(--u)); height: calc(39 * var(--u)); transform: translateX(calc(70 * var(--u))) rotate(9deg); visibility: hidden; transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.3, 1), visibility 0s; }
+      body[data-shot="2"] .letter { transform: rotate(1.5deg); visibility: visible; }
+      .letter p { margin-top: calc(1.8 * var(--u)); }
+      .letter .amount { color: #a3201d; margin-top: calc(0.4 * var(--u)); }
+      .letter .body { font: calc(2.3 * var(--u))/1.45 var(--serif); }
+
+      .note { position: absolute; bottom: calc(2 * var(--u)); width: 100%; text-align: center; font-size: calc(2 * var(--u)); color: #62584b; }
+      @media (prefers-reduced-motion: reduce) { .letter, .todo, body { transition: none; } }
+    </style>
+  </head>
+  <body data-shot="1">
+    <main class="frame">
+      <section class="paper todo">
+        <h1>Leaving the gym</h1>
+        <ul>
+          <li>Cancel membership</li>
+          <li>Return my locker key</li>
+          <li>Pay last bill, 3 March <strong>$89.00</strong></li>
+        </ul>
+      </section>
+      <section class="paper letter" aria-live="polite">
+        <h1>Halden Recovery</h1>
+        <p class="body">Dear Maya,</p>
+        <p class="body">We now own your Ironleaf Gym account. Our file says you still owe</p>
+        <p class="amount">$89.00</p>
+        <p class="body">Please pay the full amount now.</p>
+      </section>
+      <p class="note">A made-up story about a real problem</p>
+    </main>
+    <script>
+      const CASE_SITE = "https://nmp-case.konalakshmiravali.workers.dev/";
+      const next = () => {
+        if (document.body.dataset.shot === "1") { document.body.dataset.shot = "2"; return; }
+        document.body.classList.add("leaving");
+        setTimeout(() => { location.href = CASE_SITE; }, 400);
+      };
+      addEventListener("click", next);
+      addEventListener("keydown", (event) => {
+        if (event.repeat) return;
+        if (event.key === " ") { event.preventDefault(); next(); }
+        if (event.key.toLowerCase() === "r" && !event.metaKey && !event.ctrlKey) document.body.dataset.shot = "1";
+      });
+      // Coming back with the browser's Back button starts again.
+      addEventListener("pageshow", () => { document.body.classList.remove("leaving"); document.body.dataset.shot = "1"; });
+    </script>
+  </body>
+</html>

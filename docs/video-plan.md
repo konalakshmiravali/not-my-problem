@@ -30,7 +30,7 @@ Say it in your own words, as if telling a friend what happened to Maya. The line
 
 | Time | On screen | Say |
 | --- | --- | --- |
-| 0:00 to 0:14 | Opening card: a receipt marked "Paid $89.00, 3 March". A letter slides over it: "Halden Recovery. You owe $89.00" | Maya left her gym and paid her last bill. 89 dollars. Done. Then a letter arrives, from a company she has never heard of. It says she still owes 89 dollars. |
+| 0:00 to 0:14 | [Opening card](video/opening.html): Maya's to-do note, with her last bill ticked off. Press **Space** as you say "Then a letter arrives": the collector's letter slides in. Press **Space** again to go to the case page | Maya left her gym and paid her last bill. 89 dollars. Done. Then a letter arrives, from a company she has never heard of. It says she still owes 89 dollars. |
 | 0:14 to 0:28 | Case page: both records. Point at each "Not my problem" line | She asks the gym. "Not my problem. We sold the account." She asks the collector. "Not my problem. Our file says you owe." Nobody is lying. Nobody will help. |
 | 0:28 to 0:40 | Same view. Rest on the red UNPAID stamp | The easy way out is to pay twice. And she's not alone: being chased for money you don't owe is America's most common debt collection complaint. |
 | 0:40 to 1:02 | Press **step 1**, then **Allow**. Stay on the chat until the agent's reply is readable | So Maya hands it to her agent. It asks the gym, and the gym says: "Balance: zero." For a second, it sounds like it's over. But zero could also mean the gym sold her debt. Her agent catches that, and asks: when did the payment clear? |
@@ -43,6 +43,7 @@ Say it in your own words, as if telling a friend what happened to Maya. The line
 
 - **Use a true opening if you have one.** If this happened to you or someone you know, start with that one sentence: "This happened to my sister." Say it only if it is true.
 - **Slow down twice:** after "Nobody will help", and when the stamp changes.
+- **Do not show a receipt.** If Maya had one, a judge would ask why she doesn't send it. She knows she paid, but only the gym's signed record is proof the collector can check.
 - **Keep Maya honest.** She and both companies are made up. The opening card says "A made-up story about a real problem", and the page carries its own demo label.
 
 ### Where the real-world claim comes from
@@ -51,12 +52,12 @@ Say it in your own words, as if telling a friend what happened to Maya. The line
 
 ## Before recording
 
-1. **Make the opening card.** It is a local page used only for the recording, in the same paper style, and not part of the sites.
+1. **Open the opening card** by dragging `docs/video/opening.html` into the Chrome window you will record. Space or a click moves on, and R starts again. It then opens the live case site, so everything fits in one take. **Use a new tab for every take:** a tab remembers its case, so the old one could open already Closed. It is not part of the sites.
 2. **Use a real model.** The scripted answers show a "MOCK LLM" label, and the agent's question is the point of the video. Prefer `openai/gpt-oss-120b`, which scored 19 of 20, or the site's default model if it passes the test below.
 3. **Add the key before you start recording, and never open the settings on camera.** They show provider names and your saved setup.
 4. Use a new Chrome window with no other tabs, no bookmarks bar and no extensions showing. Turn notifications off.
 5. Keep zoom at 100%, and make the window big enough to show both records and the step bar together.
-6. Press **Start a new case** with "Paid before the sale", and leave the gym's reply as "Balance: zero."
+6. Check that the case page says "She paid", which means the usual situation, and leave the gym's reply as "Balance: zero."
 7. Rehearse twice with the scripted answers, which are free, before adding the key. **Rehearse in another Chrome profile**, so the real one stays ready.
 
 ## Recording on a Mac
