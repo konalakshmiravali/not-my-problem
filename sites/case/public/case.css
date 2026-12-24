@@ -6,7 +6,6 @@ body > header { display: flex; flex-wrap: wrap; justify-content: space-between; 
 .case-tag { font: 400 0.8rem/1.5 ui-monospace, monospace; overflow-wrap: anywhere; }
 .opening h1 { font-size: clamp(1.7rem, 4.5vw, 2.5rem); }
 .opening p { max-width: 68ch; margin: 8px 0; }
-.demo-note { font-size: 0.9rem; color: var(--soft-ink); }
 
 /* The two companies' records, with the statement between them. */
 .records { display: grid; grid-template-columns: minmax(0, 1fr) 132px minmax(0, 1fr); align-items: stretch; margin: 18px 0; }
@@ -61,8 +60,12 @@ fieldset label { font-weight: 400; margin-top: 4px; }
 legend { font-weight: 600; padding: 0; }
 
 .assistant { margin-top: 28px; }
-#agent-app { --ns-primary: #1f3a5f; --ns-accent: #1f3a5f; --ns-fg: var(--ink); --ns-bg: var(--sheet); --ns-panelbg: var(--sheet); --ns-border: var(--rule); --ns-msgbg: #f1e9d8; --ns-muted: var(--soft-ink); scroll-margin-top: calc(var(--room) + 12px); }
-#agent-app.ns-composed-app [data-ns-slot="chat"] { height: min(680px, calc(100vh - var(--room) - 90px)); min-height: 380px; }
+#agent-app { --ns-primary: #1f3a5f; --ns-accent: #1f3a5f; --ns-fg: var(--ink); --ns-bg: var(--sheet); --ns-panelbg: var(--sheet); --ns-border: var(--rule); --ns-msgbg: #f1e9d8; --ns-muted: var(--soft-ink); }
+#agent-app [data-ns-slot="chat"], #guided { scroll-margin-top: calc(var(--room, 154px) + 12px); }
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: min(680px, calc(100svh - var(--room) - 24px)); min-height: 340px; }
+#agent-app.ns-composed-app [data-ns-slot="chat"] > .ns-chat { min-height: 0; }
+#agent-app .ns-chat, #agent-app .ns-agents { background: var(--sheet); border-radius: 4px; }
+#agent-app .ns-title { font-family: var(--serif); }
 #agent-app .ns-private-value { display: block; max-height: 4.6em; overflow: auto; font-size: 0.75rem; font-weight: 400; overflow-wrap: anywhere; }
 
 @media (max-width: 760px) {
@@ -71,15 +74,25 @@ legend { font-weight: 600; padding: 0; }
   .slip { justify-self: center; min-width: 210px; margin: 0; }
   .slip::after { content: "↓"; }
   .step-bar { margin-inline: -8px; padding: 8px 10px; }
-  .steps li { flex: 0 0 auto; }
+  .steps:has([data-state="next"]) li { flex: 0 0 auto; }
   .steps li:has([data-state="next"]) { flex: 1 1 auto; }
   /* Only the next step keeps its words. The others keep them for screen readers. */
   .steps button:not([data-state="next"]) { min-width: 44px; padding: 6px; }
   .steps button:not([data-state="next"]) .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   #notice { font-size: 0.9rem; max-height: 6em; overflow: auto; }
+  /* More of a phone's width goes to the conversation. */
+  #agent-app .ns-title { display: none; }
+  #agent-app .ns-msgs { padding: 10px 8px; }
+  #agent-app .ns-msg { max-width: 94%; }
+  #agent-app .ns-inputbar input { flex-basis: 90px; font-size: 16px; }
+  #agent-app .ns-inputbar button { padding-inline: 12px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .stamp.stamped { animation: stamped 0.45s ease-out; }
   @keyframes stamped { from { transform: rotate(-12deg) scale(1.9); opacity: 0; } 70% { transform: rotate(-3deg) scale(0.95); opacity: 1; } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #agent-app * { animation: none !important; transition: none !important; }
 }

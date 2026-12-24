@@ -14,13 +14,14 @@ export class Visitor {
   /**
    * @param {import("playwright-core").Browser} browser
    * @param {{case: string, gym: string, collector: string}} origins
-   * @param {{address?: string}} [options] address: a made-up visitor address, for local
-   *   runs only. It keeps each test under the limit on new cases.
+   * @param {{address?: string, screen?: object}} [options] address: a made-up visitor
+   *   address, for local runs only. It keeps each test under the limit on new cases.
+   *   screen: browser context options, such as the viewport.
    */
-  static async open(browser, origins, { address } = {}) {
+  static async open(browser, origins, { address, screen = {} } = {}) {
     const visitor = new Visitor();
     visitor.origins = origins;
-    visitor.context = await browser.newContext();
+    visitor.context = await browser.newContext(screen);
     visitor.context.setDefaultTimeout(20_000);
     if (address) {
       await visitor.context.route(`${origins.case}/api/cases`, (route) => route.continue({ headers: { ...route.request().headers(), "cf-connecting-ip": address } }));

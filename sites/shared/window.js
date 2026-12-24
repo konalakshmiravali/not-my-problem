@@ -25,10 +25,14 @@ export function askInWindow({ company, title, intro, facts, fields = [], confirm
   for (const file of ["../base.css", "../theme.css"]) {
     document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: new URL(file, import.meta.url).href }));
   }
+  // The runtime's bridge page has no viewport setting, so phones would show it zoomed out.
+  document.head.append(Object.assign(document.createElement("meta"), { name: "viewport", content: "width=device-width, initial-scale=1" }));
+  document.body.className = "company-window";
   const main = document.createElement("main");
   const list = element("dl", "", { className: "facts" });
   for (const [label, value] of facts) list.append(element("dt", label), element("dd", value));
-  const form = element("form", "", { noValidate: true, className: "card" });
+  const form = element("form", "", { noValidate: true, className: "card sheet" });
+  form.append(list);
   for (const field of fields) {
     const label = element("label", field.label);
     const input = element("input", "", { name: field.name, value: field.value, autocomplete: "off", id: `field-${field.name}` });
@@ -47,7 +51,7 @@ export function askInWindow({ company, title, intro, facts, fields = [], confirm
   const buttons = element("div", "", { className: "buttons" });
   buttons.append(submit, cancel);
   form.append(error, buttons);
-  main.append(element("h1", title), element("p", intro), list, form);
+  main.append(element("h1", title), element("p", intro), form);
   document.body.append(element("header", company), main);
   submit.focus();
 

@@ -71,6 +71,7 @@ describe("round trip", () => {
     await visitor.newCase(situation);
     await visitor.roundTrip();
     expect(await visitor.status()).toBe(status);
+    expect(await visitor.page.isVisible("#ending")).toBe(false);
     expect(await visitor.page.locator("#ns-msgs").innerText()).toMatch(reason);
   }));
 
@@ -78,6 +79,7 @@ describe("round trip", () => {
     await visitor.newCase("different-account");
     await visitor.roundTrip();
     expect(await visitor.status()).toBe("Unpaid");
+    expect(await visitor.page.isVisible("#ending")).toBe(false);
     expect(await visitor.page.locator("#ns-msgs").innerText()).toMatch(/staff must check/);
     const payload = Buffer.from((await visitor.statement()).split(".")[1], "base64url").toString();
     expect(payload).toContain("held_for_account_review");

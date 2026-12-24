@@ -12,6 +12,7 @@ The runtime draws the chat and is not changed. Its colours and sizes can be set 
 4. **"Zero didn't mean paid."** appears only on a closed case where the gym's reply on this page was "Balance: zero."
 5. **System fonts.** Georgia, or the device's own serif font. Nothing is downloaded.
 6. **The signed statement in the chat is shortened by height only**, so the whole text can still be scrolled and copied.
+7. **The shared window sets the phone viewport**, because the runtime's bridge page has none. Its buttons stick to the bottom, so long facts cannot hide them.
 
 ## Risks / Trade-offs
 

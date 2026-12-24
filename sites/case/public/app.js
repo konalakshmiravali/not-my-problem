@@ -204,7 +204,8 @@ async function runStep(step) {
     // The runtime asks for permission in the chat, so bring it into view. Step 4 changes
     // the stamp instead.
     if (step === 4) $(".stamp-row").scrollIntoView({ block: "center" });
-    else if (assistant && !guidedMode()) $("#agent-app").scrollIntoView({ block: "start" });
+    else if (guidedMode()) $("#guided").scrollIntoView({ block: "start" });
+    else if (assistant) $('[data-ns-slot="chat"]').scrollIntoView({ block: "start" });
     let worked;
     if (guidedMode()) worked = await runGuided(step, status);
     else if (assistant) worked = await assistant.run(step, STEP_MESSAGES[step]);
@@ -218,6 +219,9 @@ async function runStep(step) {
     busy = false;
     drawHeld();
     drawBusy();
+    // The answer makes the step bar taller, which pushes the chat down. Bring the chat
+    // back, unless the visitor has scrolled up to the records.
+    if (step !== 4 && assistant && !guidedMode() && $(".step-bar").getBoundingClientRect().top <= 0) $('[data-ns-slot="chat"]').scrollIntoView({ block: "nearest" });
   }
 }
 

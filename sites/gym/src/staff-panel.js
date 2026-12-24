@@ -27,7 +27,7 @@ export function staffPanel() {
     <header>Ironleaf Gym staff</header>
     <main>
       <h1>Payments to check</h1>
-      <p>This is a demo staff view with made-up data. A real gym would put it behind a staff login.</p>${rows}
+      <p class="demo-note"><strong>Demo.</strong> This staff view shows made-up data. A real gym would put it behind a staff login.</p>${rows}
     </main>
   </body>
 </html>`;
