@@ -2,7 +2,7 @@
 
 For the decision on 27 December 2026. Results are from 24 December, on hosted Cloudflare.
 
-**Recommendation: go.** The path between the three companies works on hosted Cloudflare, and a real model passed all three tests after two fixes. The author makes the final decision.
+**Recommendation: go.** The path between the three companies works on hosted Cloudflare, and a real model passed all three tests after two fixes. The author decided **go** on 24 December 2026.
 
 ## What the scripted stand-in proved
 

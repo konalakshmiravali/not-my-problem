@@ -59,7 +59,7 @@ Use the name from your own `YOUR-SUBDOMAIN.workers.dev` address. To deploy and t
 | `packages/payment-statement` | The reusable signed statement: schema, verifier, signer and fixtures |
 | `packages/demo-cases` | The made-up situations and each company's records |
 | `sites` | The three sites |
-| `openspec/changes/mvp-round-trip` | Why and how it was designed |
+| `openspec/changes/archive/2026-12-24-mvp-round-trip` | Why and how it was designed |
 
 The decision rules are in `sites/collector/src/decide.js`.
 
