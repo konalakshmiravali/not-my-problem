@@ -38,6 +38,28 @@ No real AI model runs by default. A labelled script answers instead. You can add
 
 If Chrome is in an unusual place, set `NMP_CHROME` to its path.
 
+## Test a real model on varied replies
+
+This checks whether the assistant asks the right question about gym replies it has not met before. It uses your own key, may cost money, and is not part of the other tests.
+
+```bash
+npm run eval:replies -- --set practice
+```
+
+It asks for your key without showing it, then asks before sending anything. To avoid typing the key each time, set `NMP_MODEL_KEY`. Fix the assistant's instructions using this set only. Then run the 20 scored replies once:
+
+```bash
+npm run eval:replies -- --set scored
+```
+
+- **Passing:** at least 18 of 20, and you confirm that no answer calls the debt closed. The command prints how to confirm.
+- **Time:** about 25 minutes for the scored set. The pace suits Groq's free plan. On a paid plan, raise it with `--tokens-per-minute`.
+- **Stopped by a limit:** run the same command later. It continues with the replies that have no answer.
+- **Another model:** use `--provider otari` for the site's default model, or `--model NAME`.
+- **Hosted sites:** add `--subdomain YOUR-SUBDOMAIN`. Otherwise it tests a local build.
+
+Reports are in `reports/replies`.
+
 ## Deploy it
 
 You need a Cloudflare account. The design uses only features on the free plan.

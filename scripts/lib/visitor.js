@@ -6,8 +6,8 @@ export const CHROME = [process.env.NMP_CHROME, "/opt/pw-browsers/chromium"].filt
 // A step ends within the runtime's 90-second limit.
 const STEP_LIMIT_MS = 120_000;
 
-export function launchBrowser() {
-  return chromium.launch(CHROME ? { executablePath: CHROME } : { channel: "chrome" });
+export function launchBrowser(options = {}) {
+  return chromium.launch({ ...(CHROME ? { executablePath: CHROME } : { channel: "chrome" }), ...options });
 }
 
 export class Visitor {
@@ -84,6 +84,42 @@ export class Visitor {
       return /^C-/.test(now) && now !== old;
     }, before);
     await this.ready();
+  }
+
+  /**
+   * Adds a model key as a visitor would, and waits for the page to use it.
+   *
+   * @returns {Promise<string | null>} Null when the page uses it, or what the page said.
+   */
+  async useModel({ router, model, key }) {
+    // Set the fields in the page: an error from fill() would repeat the key.
+    await this.page.evaluate((values) => {
+      for (const [id, value] of values) {
+        const field = document.querySelector(id);
+        field.value = value;
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      window.beforeKey = true;
+      document.querySelector("#ns-profile-hint").textContent = "";
+      document.querySelector("#ns-apply").click();
+    }, [["#ns-key", key], ["#ns-router", router], ["#ns-model", model]]);
+    // The page either reloads or says what is wrong.
+    const said = await this.page.waitForFunction(() => {
+      if (!window.beforeKey) return "reloaded";
+      const hint = document.querySelector("#ns-profile-hint").textContent.trim();
+      return /Reloading/.test(hint) ? "" : hint;
+    }, null, { timeout: 30_000 }).then((result) => result.jsonValue());
+    if (said !== "reloaded") return said;
+    await this.ready();
+    const used = await this.page.evaluate(() => ({ mock: window.__nsweb.engine.mockLLM, router: window.__nsweb.engine.top?.llm?.baseUrl, model: window.__nsweb.engine.modelOverride }));
+    return !used.mock && used.router === router && used.model === model ? null : "It is still using another model.";
+  }
+
+  // How each model request ended, from the runtime's own record.
+  modelCalls() {
+    return this.page.evaluate(() => window.__nsweb.trace.events
+      .filter(({ kind, phase }) => kind === "model_call" && phase === "end")
+      .map(({ status, error, httpStatus, responseText, mock }) => ({ status, error, httpStatus, responseText, mock: Boolean(mock) })));
   }
 
   async useGuidedRun() {

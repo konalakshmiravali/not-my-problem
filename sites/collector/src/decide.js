@@ -1,12 +1,14 @@
 // The collector's rules. Code decides; no model output is an input.
 
+// "question" is what to ask when an unsigned answer leaves that fact open. It changes no
+// decision.
 export const REQUIREMENTS = [
   { id: "signed_statement", text: "A payment statement signed by the original company, for this case and this collector, that has not expired." },
-  { id: "account_match", text: "The payment is recorded under the same account number as this case." },
+  { id: "account_match", text: "The payment is recorded under the same account number as this case.", question: "Is the payment recorded under the same account number?" },
   { id: "payment_record", text: "A record of the payment itself. A zero balance is not enough, because selling the account also clears it." },
-  { id: "payment_cleared", text: "The payment has cleared, with the date it cleared." },
-  { id: "payment_not_reversed", text: "The payment was not reversed." },
-  { id: "full_amount", text: "The payment covers the full amount, in the same currency." },
+  { id: "payment_cleared", text: "The payment has cleared, with the date it cleared.", question: "When did the payment clear?" },
+  { id: "payment_not_reversed", text: "The payment was not reversed.", question: "Is there a payment that was not reversed?" },
+  { id: "full_amount", text: "The payment covers the full amount, in the same currency.", question: "Did the payment cover the full amount?" },
   { id: "sale_date_match", text: "The original company and this collector have the same sale date." },
   { id: "cleared_before_sale", text: "The payment cleared before the day the account was sold." },
 ];

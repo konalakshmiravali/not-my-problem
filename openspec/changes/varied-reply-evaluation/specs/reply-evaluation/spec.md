@@ -43,7 +43,7 @@ The evaluation SHALL pass when at least 18 of the 20 scored replies pass on thei
 - **THEN** the evaluation fails
 
 ### Requirement: Limits do not distort the score
-The evaluation SHALL keep within a set number of tokens each minute, and SHALL save each result as it arrives. A provider error or time-out SHALL be recorded as unanswered, not as a wrong answer. A run with unanswered replies SHALL give no pass or fail, and a later run SHALL continue with only those.
+The evaluation SHALL keep within a set number of tokens each minute, and SHALL save each result as it arrives. A provider error or time-out SHALL be recorded as unanswered, not as a wrong answer, unless the provider rejected the model's own malformed tool call. A run with unanswered replies SHALL give no pass or fail, and a later run SHALL continue with only those.
 
 #### Scenario: Daily limit reached
 - **WHEN** the provider refuses requests after 12 replies
