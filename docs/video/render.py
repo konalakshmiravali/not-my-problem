@@ -33,6 +33,10 @@ def font(size, name="Inter", style="SemiBold"):
     return ImageFont.truetype(path, size)
 
 
+# Shown on the picture and in the file name, so that only the real thing can be submitted.
+MARK = "DRAFT VOICE" if timeline["draft"] else "" if log.get("take") == "real" else "REHEARSAL"
+
+
 def smooth(x):
     x = min(1.0, max(0.0, x))
     return x * x * x * (x * (6 * x - 15) + 10)
@@ -118,8 +122,8 @@ def band(text):
         rows = [" ".join(words[:split]), " ".join(words[split:])]
     for i, row in enumerate(rows):
         draw.text((WIDTH / 2, (HEIGHT - FOOTAGE) / 2 + (i - (len(rows) - 1) / 2) * 52), row, PAPER, face, anchor="mm")
-    if timeline["draft"]:
-        draw.text((24, HEIGHT - FOOTAGE - 14), "DRAFT VOICE", (190, 160, 90), font(20), anchor="ls")
+    if MARK:
+        draw.text((24, HEIGHT - FOOTAGE - 14), MARK, (190, 160, 90), font(20), anchor="ls")
     return np.asarray(image)
 
 
@@ -149,8 +153,8 @@ def ending():
     draw.text((WIDTH / 2, 470), "Not My Problem", INK, font(128, "Georgia", "Bold"), anchor="mm")
     draw.text((WIDTH / 2, 590), "Zero didn't mean paid.", SOFT, font(50, "Georgia", "Italic"), anchor="mm")
     draw.text((WIDTH / 2, 720), SITE, (31, 58, 95), font(40, style="Medium"), anchor="mm")
-    if timeline["draft"]:
-        draw.text((24, HEIGHT - 14), "DRAFT VOICE", (140, 100, 30), font(20), anchor="ls")
+    if MARK:
+        draw.text((24, HEIGHT - 14), MARK, (140, 100, 30), font(20), anchor="ls")
     return np.asarray(image)
 
 
@@ -244,6 +248,6 @@ if __name__ == "__main__":
     heard = subprocess.run(["ffmpeg", "-hide_banner", "-i", f"{OUT}/mix.wav", "-af", f"loudnorm={target}:print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr
     level = json.loads(heard[heard.rindex("{"):heard.rindex("}") + 1])
     even = f"loudnorm={target}:linear=true:measured_I={level['input_i']}:measured_TP={level['input_tp']}:measured_LRA={level['input_lra']}:measured_thresh={level['input_thresh']}:offset={level['target_offset']}"
-    name = f"{OUT}/not-my-problem{'-DRAFT' if timeline['draft'] else ''}.mp4"
+    name = f"{OUT}/not-my-problem{'-' + MARK.replace(' ', '-') if MARK else ''}.mp4"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-i", f"{OUT}/parts.txt", "-i", f"{OUT}/mix.wav", "-c:v", "copy", "-af", even, "-ar", str(RATE), "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", name], check=True)
     print(name)

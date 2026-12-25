@@ -260,6 +260,7 @@ try {
   await new Promise((resolve) => recorder.on("exit", resolve));
   // The footage and its log are kept even when something went wrong.
   log.requests = requests;
+  log.take = key ? take : "script";
   log.repeatedFrames = Number(said.match(/dup=\s*(\d+)(?![\s\S]*dup=)/)?.[1] || 0);
   log.modelCalls = await visitor.modelCalls().then((calls) => calls.map(({ status, mock }) => ({ status, mock })), () => null);
   log.conversation = await page.locator("#ns-msgs > *").allInnerTexts().catch(() => null);

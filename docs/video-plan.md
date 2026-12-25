@@ -46,7 +46,7 @@ Change any line to how you would say it. It is your explanation, so it should be
 17. And the debt is closed.
 18. A zero balance never proved that Maya had paid. The signed date did.
 19. Two companies that don't trust each other settled it through their agents, with proof.
-20. Maya didn't pay twice. And all this was done with no hassle, using the open agentic web.
+20. Maya didn't pay twice. And all this done with no hassle, using open agentic web.
 
 ### Make it feel real
 
@@ -61,8 +61,8 @@ Change any line to how you would say it. It is your explanation, so it should be
 ## Record your voice
 
 1. Sit in a quiet room with soft furnishings, about a hand's width from the microphone. A phone's voice recorder is fine.
-2. Read all 20 lines in one recording. **Leave two seconds of silence after every sentence.** Do not pause for more than one second inside a sentence.
-3. Read at your normal talking speed. A slow reading goes over two minutes. With the silences, the recording should be about two and a half minutes long.
+2. Read all 20 lines in one recording. **Leave a clear pause, about one second, after every line.** The voice script finds the lines by comparing the pauses with the length of each text, and shortens any longer silence inside a line.
+3. Read at your normal talking speed. A slow reading goes over two minutes. The recording should be about two minutes long.
 4. If you slip, record that line alone and name it by its number, such as `06.m4a`. It replaces the line in the long recording.
 5. Talk as if telling a friend. Slow down a little at line 12.
 
@@ -77,7 +77,7 @@ The audio comes first and sets the clock, so the pictures always follow the word
 | 3 | `docs/video/render.py` | Cuts the waits, then adds zooms, the pointer, captions, two quiet sound effects and even loudness |
 
 - Only loading waits are cut. What a company or the agent says is never sped up or changed.
-- A draft voice puts "DRAFT VOICE" on the picture and `-DRAFT` in the file name, so it cannot be submitted by mistake.
+- A video with a computer voice says "DRAFT VOICE" on the picture and in the file name. One without the real model says "REHEARSAL". Neither can be submitted by mistake.
 - The final take needs a real model, because the scripted one shows a "MOCK LLM" label. The key is added before recording starts, and never appears.
 - **Rehearse for free first.** `NMP_TAKE=normal`, `long`, `short` or `fail` plays the whole case on the live sites with a stand-in for the AI provider, so no request leaves the browser. `NMP_TAKE=real` is needed for a paid take. That take stops at the first request that fails, and never makes more than 40.
 - Run nothing else during the real take. Two recordings at once slow this machine down.

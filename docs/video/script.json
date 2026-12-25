@@ -20,6 +20,6 @@
     { "id": "17", "gap": 0.8, "say": "And the debt is closed.", "show": ["And the debt is closed."] },
     { "id": "18", "gap": 0.6, "say": "A zero balance never proved that Maya had paid. The signed date did.", "show": ["A zero balance never proved that Maya had paid.", "The signed date did."] },
     { "id": "19", "gap": 0.4, "say": "Two companies that don't trust each other, settled it through their agents, with proof.", "show": ["Two companies that don't trust each other settled it through their agents, with proof."] },
-    { "id": "20", "gap": 1.6, "say": "Maya didn't pay twice. And all this was done with no hassle, using the open agentic web.", "show": ["Maya didn't pay twice.", "And all this was done with no hassle, using the open agentic web."] }
+    { "id": "20", "gap": 1.6, "say": "Maya didn't pay twice. And all this done with no hassle, using open agentic web.", "show": ["Maya didn't pay twice.", "And all this done with no hassle, using open agentic web."] }
   ]
 }

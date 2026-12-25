@@ -1,7 +1,7 @@
 """Step 1. Turns the script into one audio file per line, and a timeline everything else follows.
 
 A line uses your recording when there is one:
-  voice/take.m4a       one recording, with two seconds of silence between lines or between sentences
+  voice/take.m4a       one recording of all the lines, with a clear pause after each
   voice/01.m4a, ...    or one file for each line, which wins over the take
 Any other line is spoken by Kokoro. That voice is for drafts only: the contest wants the entrant's own.
 """
@@ -56,6 +56,15 @@ def trim(sound):
     return sound[max(0, int((loud[0] * window - 0.04) * RATE)): int((loud[-1] * window + 0.14) * RATE)]
 
 
+def tighten(sound, longest=0.6):
+    """Shortens the long silences inside a line. Words are never cut, sped up or changed."""
+    kept, at = [], 0
+    for begin, end in pauses(sound, longest):
+        kept.append(sound[at: int((begin + longest / 2) * RATE)])
+        at = int((end - longest / 2) * RATE)
+    return np.concatenate([*kept, sound[at:]])
+
+
 def even(sound):
     """Brings every line to the same loudness, with soft ends."""
     level, _ = loudness(sound)
@@ -67,22 +76,45 @@ def even(sound):
     return sound
 
 
+def split(sound):
+    """Cuts one recording into the script's lines, at the pauses that suit the length of each text.
+
+    Silences need not be even: a cut costs little at a long pause, and a line costs more the
+    further its length is from what its text needs at this speaker's speed.
+    """
+    voiced = trim(sound)
+    gaps = pauses(voiced, 0.4)
+    starts, ends = [0.0, *[b for _, b in gaps]], [*[a for a, _ in gaps], len(voiced) / RATE]
+    if len(starts) < len(lines):
+        sys.exit(f"The recording has only {len(starts)} parts, but the script has {len(lines)} lines. Leave a clear pause after every line.")
+    size = [len(re.sub(r"\W", "", line["say"])) for line in lines]
+    spoken = [b - a for a, b in zip(starts, ends)]
+    speed = sum(spoken) / sum(size)
+    best = {(0, 0): (0.0, None)}
+    for done in range(1, len(lines) + 1):
+        for to in range(done, len(starts) + 1):
+            options = []
+            for since in range(done - 1, to):
+                if (done - 1, since) not in best:
+                    continue
+                expected = size[done - 1] * speed
+                miss = (sum(spoken[since:to]) - expected) / (0.5 + 0.2 * expected)
+                pause = 0 if to == len(starts) else starts[to] - ends[to - 1]
+                options.append((best[done - 1, since][0] + miss ** 2 + max(0.0, 1.0 - pause) * 2, since))
+            if options:
+                best[done, to] = min(options)
+    parts, to = [], len(starts)
+    for done in range(len(lines), 0, -1):
+        since = best[done, to][1]
+        parts.append(voiced[max(0, int((starts[since] - 0.1) * RATE)): int((ends[to - 1] + 0.2) * RATE)])
+        to = since
+    return parts[::-1]
+
+
 takes = {}
 for path in glob.glob(f"{HERE}/voice/take.*"):
     sound = load(path)
-    cuts = [p for p in pauses(sound, 1.2)]
-    edges = [0, *[(a + b) / 2 for a, b in cuts], len(sound) / RATE]
-    parts = [sound[int(a * RATE): int(b * RATE)] for a, b in zip(edges, edges[1:])]
-    parts = [part for part in parts if loudness(part)[0].max() > 0.02]
-    sentences = [len(re.split(r"(?<=[.?!])\s+(?=[A-Z])", line["say"])) for line in lines]
-    if len(parts) == sum(sentences):
-        # A long silence after every sentence: put each line together again, with a short pause.
-        rest, parts = iter(parts), []
-        for count in sentences:
-            joined = [piece for _ in range(count) for piece in (trim(next(rest)), np.zeros(int(RATE * 0.35), np.float32))]
-            parts.append(np.concatenate(joined[:-1]))
-    if len(parts) != len(lines):
-        sys.exit(f"The recording has {len(parts)} parts, but the script has {len(lines)} lines and {sum(sentences)} sentences. Leave two seconds of silence after every line, or after every sentence.")
+    parts = split(sound)
     takes = {line["id"]: part for line, part in zip(lines, parts)}
 for path in glob.glob(f"{HERE}/voice/[0-9][0-9].*"):
     takes[os.path.basename(path)[:2]] = load(path)
@@ -100,7 +132,7 @@ for line in lines:
         spoken, rate = kokoro.create(line["say"], voice="af_heart", speed=0.96, lang="en-us")
         sf.write(f"{OUT}/lines/tts.wav", spoken, rate)
         sound = load(f"{OUT}/lines/tts.wav")
-    sound = even(trim(sound))
+    sound = even(tighten(trim(sound)))
     sf.write(f"{OUT}/lines/{line['id']}.wav", sound, RATE)
     length = len(sound) / RATE
 
