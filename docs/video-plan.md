@@ -1,6 +1,6 @@
 # Video plan
 
-A story about one customer, shown on the live case site in about one minute and forty seconds. The footage, zooms, captions and sound are produced by scripts. The voice must be the author's.
+A story about one customer, shown on the live case site in about one minute and forty-five seconds. The footage, zooms, captions and sound are produced by scripts. The voice must be the author's.
 
 ## Contest rules for the video
 
@@ -27,22 +27,26 @@ Do not say that ChatGPT could never connect to companies like these. It could, i
 
 Change any line to how you would say it. It is your explanation, so it should be your words. If you do, change `docs/video/script.json` too, so the captions match. Every line should make sense to someone who cannot see the screen, and should say who is speaking.
 
-1. Maya left her gym and paid her last bill, $89.
+1. Maya left her gym and paid her last bill, eighty-nine dollars.
 2. Then a debt collector she had never heard of said she still owed it.
 3. The gym told her it wasn't their problem, because they had sold her account.
 4. The collector told her it wasn't their problem either, because their file said she hadn't paid.
 5. And Maya is not alone. Being chased for money they don't owe is the top complaint Americans make about debt collectors.
-6. On the open agentic web, a company can publish its own AI agent on its own website. So we built three sites. One for the gym, one for the collector, and one for Maya.
-7. Maya's assistant goes to the gym's website, and asks the gym's agent about her account.
-8. The gym's agent answers that her balance is zero.
-9. That sounds like good news, but it could just mean the gym sold her debt. So her assistant raises the question that matters. When did her payment clear?
-10. Now the gym's own server checks its records, and signs the answer.
-11. Her payment cleared on 3 March, a week before the gym sold her account.
-12. Her assistant takes that signed proof to the collector's agent, on the collector's website.
-13. The collector doesn't have to trust Maya, or any AI. Its own server checks the gym's signature and the dates.
-14. And the debt is closed.
-15. A zero balance never proved that Maya had paid. The signed date did.
-16. Two companies that don't trust each other settled it through their agents, with proof. And Maya didn't pay twice.
+6. Let's see how we can solve this.
+7. On the open agentic web, a company can publish its own AI agent on its own website.
+8. So we built three sites.
+9. One for the gym, one for the collector, and one for Maya.
+10. Maya's assistant goes to the gym's website, and asks the gym's agent about her account.
+11. The gym's agent answers that her balance is zero.
+12. That sounds like good news, but it could also mean the gym sold her debt. So her assistant raises the question that matters. When did her payment clear?
+13. Now the gym's own server checks its records, and signs the answer.
+14. Her payment cleared on the third of March, a week before the gym sold her account.
+15. Her assistant takes that signed proof to the collector's agent, on the collector's website.
+16. The collector doesn't have to trust Maya, or any AI. Its own server checks the gym's signature and the dates.
+17. And the debt is closed.
+18. A zero balance never proved that Maya had paid. The signed date did.
+19. Two companies that don't trust each other settled it through their agents, with proof.
+20. Maya didn't pay twice. And all this was done with no hassle, using the open agentic web.
 
 ### Make it feel real
 
@@ -57,9 +61,10 @@ Change any line to how you would say it. It is your explanation, so it should be
 ## Record your voice
 
 1. Sit in a quiet room with soft furnishings, about a hand's width from the microphone. A phone's voice recorder is fine.
-2. Read all 16 lines in one recording. **Leave two seconds of silence between lines, and none that long inside a line.**
-3. If you slip, stop, and record again. You can also record one line alone, named by its number, such as `06.m4a`.
-4. Talk as if telling a friend. Slow down at line 9, and leave a moment before line 14.
+2. Read all 20 lines in one recording. **Leave two seconds of silence after every sentence.** Do not pause for more than one second inside a sentence.
+3. Read at your normal talking speed. A slow reading goes over two minutes. With the silences, the recording should be about two and a half minutes long.
+4. If you slip, record that line alone and name it by its number, such as `06.m4a`. It replaces the line in the long recording.
+5. Talk as if telling a friend. Slow down a little at line 12.
 
 ## How the video is made
 
@@ -74,6 +79,8 @@ The audio comes first and sets the clock, so the pictures always follow the word
 - Only loading waits are cut. What a company or the agent says is never sped up or changed.
 - A draft voice puts "DRAFT VOICE" on the picture and `-DRAFT` in the file name, so it cannot be submitted by mistake.
 - The final take needs a real model, because the scripted one shows a "MOCK LLM" label. The key is added before recording starts, and never appears.
+- **Rehearse for free first.** `NMP_TAKE=normal`, `long`, `short` or `fail` plays the whole case on the live sites with a stand-in for the AI provider, so no request leaves the browser. `NMP_TAKE=real` is needed for a paid take. That take stops at the first request that fails, and never makes more than 40.
+- Run nothing else during the real take. Two recordings at once slow this machine down.
 - The recordings and the video are not kept in the repository.
 
 ## Check the video

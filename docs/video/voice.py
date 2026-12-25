@@ -1,7 +1,7 @@
 """Step 1. Turns the script into one audio file per line, and a timeline everything else follows.
 
 A line uses your recording when there is one:
-  voice/take.m4a       one recording of all the lines, with two seconds of silence between them
+  voice/take.m4a       one recording, with two seconds of silence between lines or between sentences
   voice/01.m4a, ...    or one file for each line, which wins over the take
 Any other line is spoken by Kokoro. That voice is for drafts only: the contest wants the entrant's own.
 """
@@ -74,8 +74,15 @@ for path in glob.glob(f"{HERE}/voice/take.*"):
     edges = [0, *[(a + b) / 2 for a, b in cuts], len(sound) / RATE]
     parts = [sound[int(a * RATE): int(b * RATE)] for a, b in zip(edges, edges[1:])]
     parts = [part for part in parts if loudness(part)[0].max() > 0.02]
+    sentences = [len(re.split(r"(?<=[.?!])\s+(?=[A-Z])", line["say"])) for line in lines]
+    if len(parts) == sum(sentences):
+        # A long silence after every sentence: put each line together again, with a short pause.
+        rest, parts = iter(parts), []
+        for count in sentences:
+            joined = [piece for _ in range(count) for piece in (trim(next(rest)), np.zeros(int(RATE * 0.35), np.float32))]
+            parts.append(np.concatenate(joined[:-1]))
     if len(parts) != len(lines):
-        sys.exit(f"The recording has {len(parts)} parts, but the script has {len(lines)} lines. Leave two seconds of silence between lines, and none inside a line.")
+        sys.exit(f"The recording has {len(parts)} parts, but the script has {len(lines)} lines and {sum(sentences)} sentences. Leave two seconds of silence after every line, or after every sentence.")
     takes = {line["id"]: part for line, part in zip(lines, parts)}
 for path in glob.glob(f"{HERE}/voice/[0-9][0-9].*"):
     takes[os.path.basename(path)[:2]] = load(path)

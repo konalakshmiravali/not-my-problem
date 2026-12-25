@@ -46,8 +46,8 @@
       .question { position: absolute; width: 100%; bottom: calc(6.5 * var(--u)); text-align: center; font: 700 calc(3.6 * var(--u))/1.2 var(--serif); opacity: 0; }
       body[data-shot="5"] .question { opacity: 1; }
 
-      /* Scenes 6 and 7: the real sites. */
-      body:is([data-shot="6"], [data-shot="7"]) :is(.todo, .letter, .reply, .note) { opacity: 0; }
+      /* Scenes 6 to 9: the real sites, one after the other. */
+      body:is([data-shot="6"], [data-shot="7"], [data-shot="8"], [data-shot="9"]) :is(.todo, .letter, .reply, .note) { opacity: 0; }
       .window { position: absolute; transform-origin: top; top: calc(9 * var(--u)); width: calc(32 * var(--u)); opacity: 0; }
       .window h2 { text-align: center; font: 700 calc(2.3 * var(--u))/1.3 var(--serif); margin-bottom: calc(0.8 * var(--u)); }
       .window div { border-radius: calc(0.7 * var(--u)); overflow: hidden; border: 1px solid #b9ad95; box-shadow: 0 calc(0.6 * var(--u)) calc(2 * var(--u)) rgb(70 50 20 / 28%); background: #fff; }
@@ -58,9 +58,7 @@
       .window.collector { right: 0; color: #38405a; }
       .window p { color: #2a2520; }
       body[data-shot="6"] .window.gym { opacity: 1; transform: translate(calc(34 * var(--u)), calc(-7 * var(--u))) scale(1.55); }
-      body[data-shot="7"] .window { opacity: 1; }
-      body[data-shot="7"] .window.collector { transition-delay: 0.9s; }
-      body[data-shot="7"] .window.case { transition-delay: 1.9s; }
+      body:is([data-shot="7"], [data-shot="8"], [data-shot="9"]) .window.gym, body:is([data-shot="8"], [data-shot="9"]) .window.collector, body[data-shot="9"] .window.case { opacity: 1; }
 
       .note { position: absolute; bottom: calc(2 * var(--u)); width: 100%; text-align: center; font-size: calc(2 * var(--u)); color: #62584b; }
       @media (prefers-reduced-motion: reduce) { .letter, .todo, .reply, .question, .window, body { transition: none; } }
