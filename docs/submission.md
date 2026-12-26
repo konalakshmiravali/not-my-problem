@@ -72,7 +72,7 @@ https://nmp-collector.konalakshmiravali.workers.dev
 ```
 
 ```text
-https://github.com/konalakshmiravali/not-our-problem
+https://github.com/konalakshmiravali/not-my-problem
 ```
 
 Put the case site first. If the form has one "Site URL" field, give only the case site there: the judges' check tests the first address it finds, and the gym and collector have no chat to test.
@@ -128,7 +128,7 @@ Open the [case site](https://nmp-case.konalakshmiravali.workers.dev) and press t
 
 ## A tool you can reuse
 
-The signed payment statement works without the rest of the project. Any two organisations can use it when one needs to prove a payment to the other: [payment-statement on GitHub](https://github.com/konalakshmiravali/not-our-problem/tree/main/packages/payment-statement). It includes a schema, a signer, a verifier and test examples, under the Apache 2.0 license. The [code walkthrough](https://github.com/konalakshmiravali/not-our-problem/blob/main/docs/code-walkthrough.md) shows how the three sites use it.
+The signed payment statement works without the rest of the project. Any two organisations can use it when one needs to prove a payment to the other: [payment-statement on GitHub](https://github.com/konalakshmiravali/not-my-problem/tree/main/packages/payment-statement). It includes a schema, a signer, a verifier and test examples, under the Apache 2.0 license. The [code walkthrough](https://github.com/konalakshmiravali/not-my-problem/blob/main/docs/code-walkthrough.md) shows how the three sites use it.
 
 ## Challenges I ran into
 
