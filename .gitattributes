@@ -1,1 +1,9 @@
 vendor/** -text linguist-vendored
+
+# Working files that stay out of a public copy made with `git archive`.
+/.claude export-ignore
+/concepts_brief.md export-ignore
+/docs/video export-ignore
+/docs/video-plan.md export-ignore
+/docs/submission.md export-ignore
+/scripts/setup-openspec.sh export-ignore

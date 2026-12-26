@@ -4,7 +4,7 @@
 
 Nothing is built yet, and 27 December is the go/no-go checkpoint. This change builds only what that decision needs: one paid debt closed across three real websites, using proof the collector can check, with the agent rejecting "Balance: zero." along the way.
 
-Source: `concepts_brief.md`.
+Source: the author's concept notes.
 
 ## What Changes
 

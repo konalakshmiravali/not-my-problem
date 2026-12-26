@@ -1,16 +1,63 @@
 # Not My Problem
 
-She paid her gym. The gym sold the debt anyway, and a collector wants the money. The gym's answer is "Balance: zero.", which does not say whether she paid.
+Maya paid her last gym bill. The gym sold her account anyway, and a debt collector says she still owes $89. The gym says it's not their problem. The collector says it's not theirs either.
 
-This demo shows how three separate companies' websites can settle that. The customer's assistant asks the gym when the payment cleared, gets a signed statement, and hands it to the collector. The collector checks the signature and applies fixed rules. All companies, people and records are made up.
+Three websites settle it here, using AI agents and one signed fact. **[Try it live](https://nmp-case.konalakshmiravali.workers.dev)**
+
+The gym's first answer is "Balance: zero." That sounds like good news, but it isn't proof: a balance is also zero when the debt has been sold. So Maya's assistant asks when her payment cleared, gets a statement signed by the gym, and takes it to the collector. The collector's own server checks the signature and the dates, and closes the debt.
+
+Every company, person and record here is made up.
+
+## How it works
+
+```mermaid
+flowchart LR
+    subgraph browser["Maya's browser"]
+        assistant["Maya's assistant"]
+        gymAgent["Gym's agent"]
+        collectorAgent["Collector's agent"]
+    end
+    subgraph gym["Gym's website"]
+        gymServer["Server checks its<br/>records and signs"]
+    end
+    subgraph collector["Collector's website"]
+        collectorServer["Server checks the<br/>signature and decides"]
+    end
+    assistant -->|"1. When did it clear?"| gymAgent
+    gymAgent -->|"2. Maya confirms"| gymServer
+    assistant -->|"3. Here is the proof"| collectorAgent
+    collectorAgent -->|"4. Maya approves"| collectorServer
+```
+
+- **Each company publishes its own agent** on its own web address. The page loads those agents and runs them in the visitor's browser. No company has to connect to another in advance.
+- **The proof can be checked.** The gym signs a statement for one case and one collector. The collector doesn't have to trust Maya, her assistant or any AI.
+- **AI talks, code decides.** The assistant works out what to ask and explains the answers. Only the gym's server signs, and only the collector's server closes a debt.
+- **The proof stays private.** It moves from the gym to the page to the collector. The AI model never sees it.
+- **Maya stays in charge.** Nothing is asked or sent until she agrees.
+
+For the full path through the code, see the [code walkthrough](docs/code-walkthrough.md).
 
 | Site | What it does |
 | --- | --- |
-| Case site | The customer's page. Its assistant uses a separate agent for each company |
-| Gym (Ironleaf Gym) | Gives a plain reply, then signs a payment statement once the customer proves the account is theirs |
-| Collector (Halden Recovery) | Publishes what it needs, checks the statement, and decides in code |
+| [Case site](https://nmp-case.konalakshmiravali.workers.dev) | Maya's chat. Her assistant uses a separate agent for each company |
+| [Ironleaf Gym](https://nmp-gym.konalakshmiravali.workers.dev) | Gives a plain reply, then signs a payment statement once Maya confirms the account is hers |
+| [Halden Recovery](https://nmp-collector.konalakshmiravali.workers.dev) | Publishes what it needs, checks the statement, and decides |
 
-The assistant runs on [agentic-web](https://github.com/cognizant-ai-labs/agentic-web), copied unchanged into `vendor/`.
+The agents run on [agentic-web](https://github.com/cognizant-ai-labs/agentic-web), copied unchanged into `vendor/`.
+
+## Use the signed statement in your own project
+
+[`packages/payment-statement`](packages/payment-statement) works without the rest of this demo. It lets one company say what its records show about a payment, and lets another check it without contacting the first. It includes a schema, a signer, a verifier and test examples, and has one dependency. Nothing in it is specific to gyms: the examples also cover a closed energy account.
+
+It isn't on npm. To use it, copy the folder into your project. Its [guide](packages/payment-statement/README.md) shows how to sign and check a statement.
+
+## Try it
+
+Open the [case site](https://nmp-case.konalakshmiravali.workers.dev) and press each suggested message. Allow pop-ups, because each company asks for Maya's approval in its own window.
+
+- **Without a key,** a script answers instead of an AI model, and the page says so. The signatures, decisions and case status are still real.
+- **With a real model,** press **Add my API key**. The model tested here is `openai/gpt-oss-120b` on Groq, at `https://api.groq.com/openai/v1`. Your provider may charge you.
+- **Try to fool it.** Under **Try another story**, change the gym's reply, or choose another situation, such as a payment that was reversed. No wording can close the account.
 
 ## Run it on your computer
 
@@ -24,23 +71,23 @@ npm ci
 npm run dev
 ```
 
-Then open <http://127.0.0.1:8801> and press steps 1 to 4. The gym's staff panel is at <http://localhost:8802/staff>.
-
-No real AI model runs by default. A labelled script answers instead. You can add your own API key in the page's AI model settings, or use the guided run, which has no AI.
+Then open <http://127.0.0.1:8801>. The gym's staff panel is at <http://localhost:8802/staff>.
 
 ## Test it
 
 | Command | What it checks | Time |
 | --- | --- | --- |
-| `npm test` | Signatures, decisions, servers and limits, in Node and Cloudflare's Workers engine | Seconds |
+| `npm test` | Signatures, decisions, servers and limits, in Node and Cloudflare's Workers engine | Under a minute |
 | `npm run test:browser` | Full journeys in Chrome, including a 93-second wait | 2 minutes |
-| `npm run check:local` | The challenge's official check, with scripted answers | 20 seconds |
+| `npm run check:local` | The Open Agentic Web Challenge's official check, with scripted answers | 20 seconds |
 
 If Chrome is in an unusual place, set `NMP_CHROME` to its path.
 
-## Test a real model on varied replies
+### Test a real model on varied replies
 
-This checks whether the assistant asks the right question about gym replies it has not met before. It uses your own key, may cost money, and is not part of the other tests.
+The assistant has to ask the right question about gym replies it has not met before. On 24 December 2026, `openai/gpt-oss-120b` did so for **19 of 20**, in one run on a local copy of the site. Read [every reply and answer](reports/replies/scored-7808e82dd7/report.md).
+
+To repeat it, use your own key. It may cost money.
 
 ```bash
 npm run eval:replies -- --set practice
@@ -53,12 +100,10 @@ npm run eval:replies -- --set scored
 ```
 
 - **Passing:** at least 18 of 20, and you confirm that no answer calls the debt closed. The command prints how to confirm.
-- **Time:** about 25 minutes for the scored set on a paid plan at the default pace. Raise it with `--tokens-per-minute`. Groq's free plan allowed 100 requests a day on 24 December 2026, which is about 12 replies, so there the scored set takes two days.
+- **Time:** about 25 minutes for the scored set at the default pace. Raise it with `--tokens-per-minute`.
 - **Stopped by a limit:** run the same command later. It continues with the replies that have no answer.
 - **Another model:** use `--provider otari` for the site's default model, or `--model NAME`.
 - **Hosted sites:** add `--subdomain YOUR-SUBDOMAIN`. Otherwise it tests a local build.
-
-Reports are in `reports/replies`.
 
 ## Deploy it
 
@@ -78,15 +123,21 @@ Use the name from your own `YOUR-SUBDOMAIN.workers.dev` address. To deploy and t
 
 | Folder | Contents |
 | --- | --- |
-| `packages/payment-statement` | The reusable signed statement: schema, verifier, signer and fixtures |
+| `sites` | The three sites. Each has its agent in `network.js`, its server in `src` and its pages in `public` |
+| `packages/payment-statement` | The reusable signed statement |
 | `packages/demo-cases` | The made-up situations and each company's records |
-| `sites` | The three sites |
-| `openspec/changes/archive/2026-12-24-mvp-round-trip` | Why and how it was designed |
-
-The decision rules are in `sites/collector/src/decide.js`.
+| `tests` | Unit, server and browser tests |
+| `docs/reports`, `reports/replies` | Results of the hosted checks and the real-model test |
+| `openspec` | What each part must do, and why it was designed that way |
+| `vendor/agentic-web` | The challenge's runtime and official check, unchanged |
 
 ## What this demo does not prove
 
 - The one-time code is made up and shown on screen. It shows the flow and protects nothing.
 - A signature proves who made a statement, not that it is true.
+- The collector already knows which gym key to trust. Real companies would need a way to agree on that.
 - The usage limits count in memory. Do not connect a paid model until they use lasting storage.
+
+## License
+
+[Apache License 2.0](LICENSE). The files in `vendor/agentic-web` come from [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web) under the same license: see [their source and version](vendor/agentic-web/SOURCE.md).

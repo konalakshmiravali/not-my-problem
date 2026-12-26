@@ -2,6 +2,7 @@
   "name": "@not-my-problem/demo-cases",
   "version": "0.1.0",
   "private": true,
+  "license": "Apache-2.0",
   "description": "Made-up companies, situations and records for the demo.",
   "type": "module",
   "exports": {

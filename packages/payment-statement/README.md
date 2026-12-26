@@ -4,6 +4,8 @@ A signed statement that lets one company say what its records show about a payme
 
 It was made for a debt that was paid and then sold. Nothing in it is specific to one industry: the fixtures cover a gym and a closed energy account, and both use the same code.
 
+It isn't on npm. Copy this folder into your project and install its one dependency, `@cfworker/json-schema`. It runs in Node 22 and in Cloudflare Workers, and the [Apache License 2.0](../../LICENSE) applies.
+
 ## Check a statement
 
 ```js

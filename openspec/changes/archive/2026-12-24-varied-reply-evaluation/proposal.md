@@ -6,7 +6,7 @@ Visitors can edit the gym's reply, so the assistant must cope with wording nobod
 
 The assistant is also told to ask about one fact only: the date the payment cleared. For "A payment of $40.00 cleared on 3 March 2026.", the useful question is about the amount.
 
-Source: `concepts_brief.md`, "Proposed measures of success".
+Source: the author's concept notes, "Proposed measures of success".
 
 ## What Changes
 
