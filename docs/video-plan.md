@@ -96,7 +96,7 @@ The audio comes first and sets the clock, so the pictures always follow the word
 
 - [ ] **Test the site's default model once.** The judges' check sends one real request, and the site's default is `alibaba/qwen3.8-flash` on Otari, which has never been tried. The contest offers free Otari credits to the first 100 registrants, so this may cost nothing
 - [ ] Decide whether to make the repository public. The rules reportedly count shared tools towards Potential Impact, but it has no license yet, and `concepts_brief.md` holds frank review notes
-- [ ] Description, screenshots and the case site's address
+- [ ] Description, screenshots and the case site's address. The text is ready in [submission.md](submission.md)
 - [ ] Open the Devpost form early. One summary says it asks for an Otari account email
 
 ## Dates
