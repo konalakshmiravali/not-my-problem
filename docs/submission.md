@@ -71,6 +71,12 @@ https://nmp-gym.konalakshmiravali.workers.dev
 https://nmp-collector.konalakshmiravali.workers.dev
 ```
 
+```text
+https://github.com/konalakshmiravali/not-our-problem
+```
+
+Put the case site first. If the form has one "Site URL" field, give only the case site there: the judges' check tests the first address it finds, and the gym and collector have no chat to test.
+
 ### Video
 
 ```text
@@ -119,6 +125,10 @@ Open the [case site](https://nmp-case.konalakshmiravali.workers.dev) and press t
 - **Signed payment statement:** a small, reusable format with a schema, a signer and a verifier. Each statement is signed with ES256, made for one case and one collector, and expires. It isn't only for gyms: the same code also handles a closed energy account in its examples.
 - **AI talks, code decides:** the model works out what to ask and explains the answers. The gym's server signs, and the collector's server applies fixed rules. No AI output can close a debt.
 - **Hosting:** three Cloudflare Workers, written in JavaScript.
+
+## A tool you can reuse
+
+The signed payment statement works without the rest of the project. Any two organisations can use it when one needs to prove a payment to the other: [payment-statement on GitHub](https://github.com/konalakshmiravali/not-our-problem/tree/main/packages/payment-statement). It includes a schema, a signer, a verifier and test examples, under the Apache 2.0 license. The [code walkthrough](https://github.com/konalakshmiravali/not-our-problem/blob/main/docs/code-walkthrough.md) shows how the three sites use it.
 
 ## Challenges I ran into
 
