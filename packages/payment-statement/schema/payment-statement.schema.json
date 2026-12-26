@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "payment-statement-v1.schema.json",
+  "title": "Payment statement",
+  "description": "What one company's records say about a payment on an account it sold. It is the payload of a JWS signed with ES256; the signing key's name is the kid in the signed header.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "issuer", "statement_id", "issued_at", "expires_at", "dispute", "account", "payment"],
+  "properties": {
+    "version": { "const": 1 },
+    "issuer": { "description": "The company that signs. Verifiers look its keys up by this id.", "$ref": "#/$defs/id" },
+    "statement_id": { "description": "Unique to this statement, so a repeat can be recognised.", "type": "string", "format": "uuid" },
+    "issued_at": { "$ref": "#/$defs/time" },
+    "expires_at": { "$ref": "#/$defs/time" },
+    "dispute": {
+      "description": "The one dispute this statement may be used for.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["case_number", "collector"],
+      "properties": {
+        "case_number": { "$ref": "#/$defs/id" },
+        "collector": { "description": "The company meant to receive it.", "$ref": "#/$defs/id" }
+      }
+    },
+    "account": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reference", "balance_minor", "currency", "sold_on"],
+      "properties": {
+        "reference": { "$ref": "#/$defs/id" },
+        "balance_minor": { "description": "The balance the issuer shows today. Zero does not mean paid: selling the account also clears it.", "type": "integer" },
+        "currency": { "$ref": "#/$defs/currency" },
+        "sold_on": { "description": "Calendar date where the issuer keeps its books.", "$ref": "#/$defs/date" }
+      }
+    },
+    "payment": {
+      "description": "Exactly one finding.",
+      "oneOf": [
+        {
+          "title": "Cleared",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["finding", "amount_minor", "currency", "cleared_on"],
+          "properties": {
+            "finding": { "const": "cleared" },
+            "amount_minor": { "$ref": "#/$defs/amount" },
+            "currency": { "$ref": "#/$defs/currency" },
+            "cleared_on": { "$ref": "#/$defs/date" }
+          }
+        },
+        {
+          "title": "Pending",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["finding", "amount_minor", "currency"],
+          "properties": {
+            "finding": { "const": "pending" },
+            "amount_minor": { "$ref": "#/$defs/amount" },
+            "currency": { "$ref": "#/$defs/currency" }
+          }
+        },
+        {
+          "title": "Reversed",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["finding", "amount_minor", "currency", "cleared_on"],
+          "properties": {
+            "finding": { "const": "reversed" },
+            "amount_minor": { "$ref": "#/$defs/amount" },
+            "currency": { "$ref": "#/$defs/currency" },
+            "cleared_on": { "$ref": "#/$defs/date" }
+          }
+        },
+        {
+          "title": "Not found",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["finding"],
+          "properties": { "finding": { "const": "not_found" } }
+        },
+        {
+          "title": "Held for account review",
+          "description": "The issuer's staff must check which account a payment belongs to. It has no field for another account's number.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["finding"],
+          "properties": { "finding": { "const": "held_for_account_review" } }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$" },
+    "time": { "type": "string", "format": "date-time", "pattern": "Z$" },
+    "date": { "type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+    "amount": { "description": "Whole minor units, such as cents.", "type": "integer", "minimum": 1 }
+  }
+}

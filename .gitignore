@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.keys/
+.wrangler/
+reports/local/
+*.log
+
+# The author's voice recordings for the video
+docs/video/voice/

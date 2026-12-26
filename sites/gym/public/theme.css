@@ -1,0 +1,4 @@
+/* A front desk: warm, and a statement that looks ready to sign. */
+:root { --accent: #8a2f0b; }
+.sheet input { font-size: 1.1rem; }
+.sheet { outline: 1px solid var(--rule); outline-offset: 4px; }

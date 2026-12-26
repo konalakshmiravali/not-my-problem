@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ironleaf Gym (demo)</title>
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="theme.css">
+    <script type="module">document.querySelector("#agent-address").textContent = new URL("gym_net", location.origin);</script>
+  </head>
+  <body>
+    <header>Ironleaf Gym</header>
+    <main>
+      <h1>Former members</h1>
+      <p class="demo-note"><strong>Demo.</strong> This gym is made up. No real accounts or people are involved.</p>
+      <section class="card">
+        <h2>Our agent</h2>
+        <p>We publish an agent for your assistant. It can read our front desk's reply, and issue a signed payment statement.</p>
+        <dl class="facts">
+          <dt>Agent's address</dt><dd><code id="agent-address">gym_net</code></dd>
+          <dt>Published files</dt><dd><a href="agent-manifest.json">Site listing</a>, <a href="gym_net.network.json">agent file</a></dd>
+        </dl>
+      </section>
+      <section class="card">
+        <h2>Asked to pay an old account?</h2>
+        <p>If a collector contacts you about an old account, your assistant can ask us for a signed payment statement. We open a window here to check the account is yours. We sign only what our records show.</p>
+        <p>Collectors can check our signature with <a href="/.well-known/payment-statement-keys.json">our public key</a>.</p>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Halden Recovery (demo)</title>
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="theme.css">
+    <script type="module">
+      import { element } from "./bridge/window.js";
+      document.querySelector("#agent-address").textContent = new URL("collector_net", location.origin);
+      const { requirements } = await (await fetch("closing-requirements.json")).json();
+      document.querySelector("#requirements").replaceChildren(...requirements.map(({ id, text }) => {
+        const item = element("li", `${text} `);
+        item.append(element("code", id));
+        return item;
+      }));
+    </script>
+  </head>
+  <body>
+    <header>Halden Recovery</header>
+    <main>
+      <h1>What we need before we close an account</h1>
+      <p class="demo-note"><strong>Demo.</strong> This debt collector is made up. No real accounts or people are involved.</p>
+      <section class="card">
+        <h2>Our agent</h2>
+        <p>We publish an agent for your assistant. It can tell you what we need, and take a signed payment statement.</p>
+        <dl class="facts">
+          <dt>Agent's address</dt><dd><code id="agent-address">collector_net</code></dd>
+          <dt>Published files</dt><dd><a href="agent-manifest.json">Site listing</a>, <a href="collector_net.network.json">agent file</a></dd>
+        </dl>
+      </section>
+      <section class="card" aria-label="Requirements">
+        <ul id="requirements"><li>Loading…</li></ul>
+      </section>
+      <p>The same list for software: <a href="closing-requirements.json">closing-requirements.json</a></p>
+    </main>
+  </body>
+</html>

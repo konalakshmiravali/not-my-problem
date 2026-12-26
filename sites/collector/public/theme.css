@@ -1,0 +1,13 @@
+/* An office form: ruled lines and square corners. */
+:root { --accent: #38405a; }
+.card, button { border-radius: 0; }
+.sheet .facts { gap: 0; }
+.sheet .facts dt, .sheet .facts dd { padding: 5px 0; border-bottom: 1px solid var(--rule); }
+.sheet .facts dt { padding-right: 16px; }
+#requirements { padding: 0; margin: 0; list-style: none; }
+#requirements li { padding: 10px 0; border-bottom: 1px solid var(--rule); }
+#requirements code { display: block; color: var(--soft-ink); }
+@media (max-width: 480px) {
+  .sheet .facts dt { border: 0; padding-bottom: 0; }
+  .sheet .facts dd { margin: 0; padding-top: 0; }
+}

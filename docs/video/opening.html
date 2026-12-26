@@ -1,0 +1,113 @@
+<!doctype html>
+<!--
+  The story scenes for the submission video. It is not deployed. capture.mjs adds pictures of
+  the three real sites, then moves from scene to scene and on to the case site.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Not My Problem</title>
+    <style>
+      /* One unit is 1% of a 16:9 frame that fits the window. */
+      :root { --u: min(1vw, 1.7778vh); --serif: Georgia, "Iowan Old Style", "Times New Roman", serif; }
+      * { box-sizing: border-box; margin: 0; }
+      body { height: 100vh; overflow: hidden; display: grid; place-items: center; background: #f3ecdd; color: #2a2520; font: calc(1.7 * var(--u))/1.45 system-ui, sans-serif; cursor: default; transition: opacity 0.4s; }
+      body.leaving { opacity: 0; }
+      .frame { position: relative; width: calc(100 * var(--u)); height: calc(56.25 * var(--u)); }
+      .paper { position: absolute; background: #fffdf6; border: 1px solid #d3c7af; border-top: calc(0.9 * var(--u)) solid var(--company); padding: calc(3 * var(--u)); box-shadow: 0 calc(0.6 * var(--u)) calc(2.2 * var(--u)) rgb(70 50 20 / 26%); }
+      .paper h1 { font: 700 calc(3 * var(--u))/1.2 var(--serif); color: var(--company); }
+      .amount { font: 700 calc(6.6 * var(--u))/1.15 var(--serif); }
+
+      /* Maya's own note, not a receipt: she knows she paid, but cannot prove it to the collector. */
+      .todo { --company: #c9a227; left: calc(5 * var(--u)); top: calc(8 * var(--u)); width: calc(39 * var(--u)); height: calc(36 * var(--u)); transform: translateX(calc(25.5 * var(--u))) rotate(-2deg); background: #fff8d6; transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.3, 1); }
+      body[data-shot="2"] .todo { transform: rotate(-3deg); }
+      .todo h1 { color: #2a2520; }
+      .todo ul { list-style: none; padding: 0; margin-top: calc(1.6 * var(--u)); font: calc(2.4 * var(--u))/1.35 var(--serif); }
+      .todo li { position: relative; padding: calc(1 * var(--u)) 0 calc(1 * var(--u)) calc(4.4 * var(--u)); border-bottom: 1px solid #dccf98; }
+      .todo li::before { content: "✓"; position: absolute; left: 0; top: calc(0.4 * var(--u)); color: #17613a; font: 700 calc(3.2 * var(--u))/1.2 system-ui, sans-serif; }
+      .todo strong { display: block; font-size: calc(5.4 * var(--u)); line-height: 1.15; }
+
+      .letter { --company: #38405a; left: calc(46 * var(--u)); top: calc(6 * var(--u)); width: calc(48 * var(--u)); height: calc(39 * var(--u)); transform: translateX(calc(70 * var(--u))) rotate(9deg); visibility: hidden; transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.3, 1), visibility 0s; }
+      body[data-shot="2"] .letter { transform: rotate(1.5deg); visibility: visible; }
+      .letter p { margin-top: calc(1.8 * var(--u)); }
+      .letter .amount { color: #a3201d; margin-top: calc(0.4 * var(--u)); }
+      .letter .body { font: calc(2.3 * var(--u))/1.45 var(--serif); }
+
+      /* From scene 3 Maya's note is in the middle, with a company on each side. */
+      .todo, .letter, .reply, .question, .window { transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 0.45s; }
+      body:is([data-shot="3"], [data-shot="4"], [data-shot="5"]) .todo { transform: translate(calc(25.5 * var(--u)), calc(-1 * var(--u))) scale(0.72) rotate(-2deg); }
+      body:is([data-shot="3"], [data-shot="4"], [data-shot="5"]) .letter { transform: translateX(calc(70 * var(--u))) rotate(9deg); }
+      .reply { width: calc(31 * var(--u)); top: calc(12 * var(--u)); opacity: 0; }
+      .reply p { margin-top: calc(1.4 * var(--u)); font: italic calc(2.9 * var(--u))/1.35 var(--serif); }
+      .reply.gym { --company: #8a2f0b; left: 0; transform: translateX(calc(-40 * var(--u))); }
+      .reply.collector { --company: #38405a; right: 0; transform: translateX(calc(40 * var(--u))); }
+      body:is([data-shot="3"], [data-shot="4"], [data-shot="5"]) .reply.gym, body:is([data-shot="4"], [data-shot="5"]) .reply.collector { opacity: 1; transform: none; }
+      .question { position: absolute; width: 100%; bottom: calc(6.5 * var(--u)); text-align: center; font: 700 calc(3.6 * var(--u))/1.2 var(--serif); opacity: 0; }
+      body[data-shot="5"] .question { opacity: 1; }
+
+      /* Scenes 6 to 9: the real sites, one after the other. */
+      body:is([data-shot="6"], [data-shot="7"], [data-shot="8"], [data-shot="9"]) :is(.todo, .letter, .reply, .note) { opacity: 0; }
+      .window { position: absolute; transform-origin: top; top: calc(9 * var(--u)); width: calc(32 * var(--u)); opacity: 0; }
+      .window h2 { text-align: center; font: 700 calc(2.3 * var(--u))/1.3 var(--serif); margin-bottom: calc(0.8 * var(--u)); }
+      .window div { border-radius: calc(0.7 * var(--u)); overflow: hidden; border: 1px solid #b9ad95; box-shadow: 0 calc(0.6 * var(--u)) calc(2 * var(--u)) rgb(70 50 20 / 28%); background: #fff; }
+      .window p { padding: calc(0.7 * var(--u)) calc(1 * var(--u)); font-size: calc(1.22 * var(--u)); background: #e4e0d6; white-space: nowrap; }
+      .window img { display: block; width: 100%; height: calc(36 * var(--u)); object-fit: cover; object-position: top; }
+      .window.gym { left: 0; color: #8a2f0b; }
+      .window.case { left: calc(34 * var(--u)); color: #1f3a5f; }
+      .window.collector { right: 0; color: #38405a; }
+      .window p { color: #2a2520; }
+      body[data-shot="6"] .window.gym { opacity: 1; transform: translate(calc(34 * var(--u)), calc(-7 * var(--u))) scale(1.55); }
+      body:is([data-shot="7"], [data-shot="8"], [data-shot="9"]) .window.gym, body:is([data-shot="8"], [data-shot="9"]) .window.collector, body[data-shot="9"] .window.case { opacity: 1; }
+
+      .note { position: absolute; bottom: calc(2 * var(--u)); width: 100%; text-align: center; font-size: calc(2 * var(--u)); color: #62584b; }
+      @media (prefers-reduced-motion: reduce) { .letter, .todo, .reply, .question, .window, body { transition: none; } }
+    </style>
+  </head>
+  <body data-shot="1">
+    <main class="frame">
+      <section class="paper todo">
+        <h1>Leaving the gym</h1>
+        <ul>
+          <li>Cancel membership</li>
+          <li>Return my locker key</li>
+          <li>Pay last bill, 3 March <strong>$89.00</strong></li>
+        </ul>
+      </section>
+      <section class="paper letter" aria-live="polite">
+        <h1>Halden Recovery</h1>
+        <p class="body">Dear Maya,</p>
+        <p class="body">We now own your Ironleaf Gym account. Our file says you still owe</p>
+        <p class="amount">$89.00</p>
+        <p class="body">Please pay the full amount now.</p>
+      </section>
+      <section class="paper reply gym">
+        <h1>Ironleaf Gym</h1>
+        <p>“Not our problem. We sold your account.”</p>
+      </section>
+      <section class="paper reply collector">
+        <h1>Halden Recovery</h1>
+        <p>“Not our problem. Our file says you haven't paid.”</p>
+      </section>
+      <p class="question">Does she have to pay twice?</p>
+      <section class="window gym"><h2>The gym</h2><div><p></p><img alt=""></div></section>
+      <section class="window case"><h2>Maya</h2><div><p></p><img alt=""></div></section>
+      <section class="window collector"><h2>The collector</h2><div><p></p><img alt=""></div></section>
+      <p class="note">A made-up story about a real problem</p>
+    </main>
+    <script>
+      // Pictures of the live sites, by name: { gym: { address, picture }, ... }.
+      window.showSites = (sites) => Promise.all(Object.entries(sites).map(([name, { address, picture }]) => {
+        const site = document.querySelector(`.window.${name}`);
+        site.querySelector("p").textContent = address;
+        site.querySelector("img").src = picture;
+        return site.querySelector("img").decode();
+      }));
+      window.scene = (number) => { document.body.dataset.shot = number; };
+      window.leave = (site) => {
+        document.body.classList.add("leaving");
+        setTimeout(() => { location.href = site; }, 400);
+      };
+    </script>
+  </body>
+</html>

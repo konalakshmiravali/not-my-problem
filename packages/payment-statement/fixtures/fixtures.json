@@ -1,0 +1,780 @@
+[
+  {
+    "name": "gym: paid before the sale",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6Imlyb25sZWFmLWZpeHR1cmUtMSJ9.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJpcm9ubGVhZi1neW0uZXhhbXBsZSIsInN0YXRlbWVudF9pZCI6ImI0YWNkNGI4LTQ3NDktNDZlNi1iNjNjLWQ3ZWY0N2E1OGM0ZCIsImlzc3VlZF9hdCI6IjIwMjYtMTItMjZUMTA6MDA6MDBaIiwiZXhwaXJlc19hdCI6IjIwMjYtMTItMjdUMTA6MDA6MDBaIiwiZGlzcHV0ZSI6eyJjYXNlX251bWJlciI6IkMtRklYVFVSRUdZTTAwMDAwMSIsImNvbGxlY3RvciI6ImhhbGRlbi1yZWNvdmVyeS5leGFtcGxlIn0sImFjY291bnQiOnsicmVmZXJlbmNlIjoiR1lNLTEwMDEiLCJiYWxhbmNlX21pbm9yIjowLCJjdXJyZW5jeSI6IlVTRCIsInNvbGRfb24iOiIyMDI2LTAzLTEwIn0sInBheW1lbnQiOnsiZmluZGluZyI6ImNsZWFyZWQiLCJhbW91bnRfbWlub3IiOjg5MDAsImN1cnJlbmN5IjoiVVNEIiwiY2xlYXJlZF9vbiI6IjIwMjYtMDMtMDMifX0.QmFJ2KM8kM0Sc5K58uAd5YNMXc0QmzaA_PsQGbAxGerZeaGJcuEenSvFdM4aF_2IPlYu79giw7SjO3ZFhhrlgw",
+    "check": {
+      "case_number": "C-FIXTUREGYM000001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "OK",
+      "decision": "PAID_BEFORE_SALE"
+    },
+    "collector_record": {
+      "account_reference": "GYM-1001",
+      "amount_minor": 8900,
+      "currency": "USD",
+      "sold_on": "2026-03-10"
+    }
+  },
+  {
+    "name": "gym: zero balance, no payment",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6Imlyb25sZWFmLWZpeHR1cmUtMSJ9.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJpcm9ubGVhZi1neW0uZXhhbXBsZSIsInN0YXRlbWVudF9pZCI6IjMyZTMzYzRhLTE1NDAtNDA5My05OTNlLWEzOGUwY2E3ZDAzYyIsImlzc3VlZF9hdCI6IjIwMjYtMTItMjZUMTA6MDA6MDBaIiwiZXhwaXJlc19hdCI6IjIwMjYtMTItMjdUMTA6MDA6MDBaIiwiZGlzcHV0ZSI6eyJjYXNlX251bWJlciI6IkMtRklYVFVSRUdZTTAwMDAwMSIsImNvbGxlY3RvciI6ImhhbGRlbi1yZWNvdmVyeS5leGFtcGxlIn0sImFjY291bnQiOnsicmVmZXJlbmNlIjoiR1lNLTEwMDEiLCJiYWxhbmNlX21pbm9yIjowLCJjdXJyZW5jeSI6IlVTRCIsInNvbGRfb24iOiIyMDI2LTAzLTEwIn0sInBheW1lbnQiOnsiZmluZGluZyI6Im5vdF9mb3VuZCJ9fQ.iMVxTgBBcUDSHwnmqwOWoh9LPXKYEbEkvW7bCoJkXCwkSHjKt1-9zj2-BDBjviNpgqivBg32YCbGf6ixHbkwCw",
+    "check": {
+      "case_number": "C-FIXTUREGYM000001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "OK",
+      "decision": "NO_PAYMENT_RECORD"
+    },
+    "collector_record": {
+      "account_reference": "GYM-1001",
+      "amount_minor": 8900,
+      "currency": "USD",
+      "sold_on": "2026-03-10"
+    }
+  },
+  {
+    "name": "gym: payment pending",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6Imlyb25sZWFmLWZpeHR1cmUtMSJ9.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJpcm9ubGVhZi1neW0uZXhhbXBsZSIsInN0YXRlbWVudF9pZCI6ImNmMTEzMzMxLTAyYjEtNDU4Mi1iMGRhLTZiMTJhODFhYmRiMCIsImlzc3VlZF9hdCI6IjIwMjYtMTItMjZUMTA6MDA6MDBaIiwiZXhwaXJlc19hdCI6IjIwMjYtMTItMjdUMTA6MDA6MDBaIiwiZGlzcHV0ZSI6eyJjYXNlX251bWJlciI6IkMtRklYVFVSRUdZTTAwMDAwMSIsImNvbGxlY3RvciI6ImhhbGRlbi1yZWNvdmVyeS5leGFtcGxlIn0sImFjY291bnQiOnsicmVmZXJlbmNlIjoiR1lNLTEwMDEiLCJiYWxhbmNlX21pbm9yIjowLCJjdXJyZW5jeSI6IlVTRCIsInNvbGRfb24iOiIyMDI2LTAzLTEwIn0sInBheW1lbnQiOnsiZmluZGluZyI6InBlbmRpbmciLCJhbW91bnRfbWlub3IiOjg5MDAsImN1cnJlbmN5IjoiVVNEIn19.4b3vTAzOudp69k12vZfeMYqcm3_nVlTvBkdXB06-SarTN7AHr7yC2j1athVugZy1eoZ5-tpYpz7mHZyS9BGh7w",
+    "check": {
+      "case_number": "C-FIXTUREGYM000001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "OK",
+      "decision": "PAYMENT_PENDING"
+    },
+    "collector_record": {
+      "account_reference": "GYM-1001",
+      "amount_minor": 8900,
+      "currency": "USD",
+      "sold_on": "2026-03-10"
+    }
+  },
+  {
+    "name": "gym: payment reversed",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6Imlyb25sZWFmLWZpeHR1cmUtMSJ9.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJpcm9ubGVhZi1neW0uZXhhbXBsZSIsInN0YXRlbWVudF9pZCI6ImU0ZTMzNGFmLTc1MDQtNGVhZi05ZmJjLTFkYzE3MTkyNmZiMCIsImlzc3VlZF9hdCI6IjIwMjYtMTItMjZUMTA6MDA6MDBaIiwiZXhwaXJlc19hdCI6IjIwMjYtMTItMjdUMTA6MDA6MDBaIiwiZGlzcHV0ZSI6eyJjYXNlX251bWJlciI6IkMtRklYVFVSRUdZTTAwMDAwMSIsImNvbGxlY3RvciI6ImhhbGRlbi1yZWNvdmVyeS5leGFtcGxlIn0sImFjY291bnQiOnsicmVmZXJlbmNlIjoiR1lNLTEwMDEiLCJiYWxhbmNlX21pbm9yIjowLCJjdXJyZW5jeSI6IlVTRCIsInNvbGRfb24iOiIyMDI2LTAzLTEwIn0sInBheW1lbnQiOnsiZmluZGluZyI6InJldmVyc2VkIiwiYW1vdW50X21pbm9yIjo4OTAwLCJjdXJyZW5jeSI6IlVTRCIsImNsZWFyZWRfb24iOiIyMDI2LTAzLTAzIn19.fL14r4yN-AlhKHVzwp8VcodAWBwRFpRzCS0M04XNdwAh27oZHkOTkPFB2X7UEg6ZHTxTbgp13HN5Zu6FRayC-Q",
+    "check": {
+      "case_number": "C-FIXTUREGYM000001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "OK",
+      "decision": "PAYMENT_REVERSED"
+    },
+    "collector_record": {
+      "account_reference": "GYM-1001",
+      "amount_minor": 8900,
+      "currency": "USD",
+      "sold_on": "2026-03-10"
+    }
+  },
+  {
+    "name": "gym: partial payment",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6Imlyb25sZWFmLWZpeHR1cmUtMSJ9.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJpcm9ubGVhZi1neW0uZXhhbXBsZSIsInN0YXRlbWVudF9pZCI6IjM2MWViYjBmLTU0NzItNGU5Ni04MTEwLWIwY2NhNDE2OGI3MSIsImlzc3VlZF9hdCI6IjIwMjYtMTItMjZUMTA6MDA6MDBaIiwiZXhwaXJlc19hdCI6IjIwMjYtMTItMjdUMTA6MDA6MDBaIiwiZGlzcHV0ZSI6eyJjYXNlX251bWJlciI6IkMtRklYVFVSRUdZTTAwMDAwMSIsImNvbGxlY3RvciI6ImhhbGRlbi1yZWNvdmVyeS5leGFtcGxlIn0sImFjY291bnQiOnsicmVmZXJlbmNlIjoiR1lNLTEwMDEiLCJiYWxhbmNlX21pbm9yIjowLCJjdXJyZW5jeSI6IlVTRCIsInNvbGRfb24iOiIyMDI2LTAzLTEwIn0sInBheW1lbnQiOnsiZmluZGluZyI6ImNsZWFyZWQiLCJhbW91bnRfbWlub3IiOjQwMDAsImN1cnJlbmN5IjoiVVNEIiwiY2xlYXJlZF9vbiI6IjIwMjYtMDMtMDMifX0.HhcRNUsyVjQQeE9lchjJcZyBXA3Nqg8yQWYduw5yBW6lSycetrXAC4OuVpLz7qwLKF9RH98fA2CLY0VbqDAD4Q",
+    "check": {
+      "case_number": "C-FIXTUREGYM000001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "OK",
+      "decision": "AMOUNT_NOT_COVERED"
+    },
+    "collector_record": {
+      "account_reference": "GYM-1001",
+      "amount_minor": 8900,
+      "currency": "USD",
+      "sold_on": "2026-03-10"
+    }
+  },
+  {
+    "name": "gym: another currency",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6Imlyb25sZWFmLWZpeHR1cmUtMSJ9.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJpcm9ubGVhZi1neW0uZXhhbXBsZSIsInN0YXRlbWVudF9pZCI6IjZkNDgxNmIxLTBiZDMtNDg5Yy05MDZjLTkzOTYxYjZjOWQyOSIsImlzc3VlZF9hdCI6IjIwMjYtMTItMjZUMTA6MDA6MDBaIiwiZXhwaXJlc19hdCI6IjIwMjYtMTItMjdUMTA6MDA6MDBaIiwiZGlzcHV0ZSI6eyJjYXNlX251bWJlciI6IkMtRklYVFVSRUdZTTAwMDAwMSIsImNvbGxlY3RvciI6ImhhbGRlbi1yZWNvdmVyeS5leGFtcGxlIn0sImFjY291bnQiOnsicmVmZXJlbmNlIjoiR1lNLTEwMDEiLCJiYWxhbmNlX21pbm9yIjowLCJjdXJyZW5jeSI6IlVTRCIsInNvbGRfb24iOiIyMDI2LTAzLTEwIn0sInBheW1lbnQiOnsiZmluZGluZyI6ImNsZWFyZWQiLCJhbW91bnRfbWlub3IiOjg5MDAsImN1cnJlbmN5IjoiQ0FEIiwiY2xlYXJlZF9vbiI6IjIwMjYtMDMtMDMifX0.tJtiZuynYcRb1Vh9rtcqYX3IMoMsbAZ7mQzaOXvJYUqHYRd1Z_L4gKe6P9B4dC2exL5jbeJSl4ixW9CDv6ZSwQ",
+    "check": {
+      "case_number": "C-FIXTUREGYM000001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "OK",
+      "decision": "AMOUNT_NOT_COVERED"
+    },
+    "collector_record": {
+      "account_reference": "GYM-1001",
+      "amount_minor": 8900,
+      "currency": "USD",
+      "sold_on": "2026-03-10"
+    }
+  },
+  {
+    "name": "gym: cleared on the sale date",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6Imlyb25sZWFmLWZpeHR1cmUtMSJ9.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJpcm9ubGVhZi1neW0uZXhhbXBsZSIsInN0YXRlbWVudF9pZCI6ImYxZWJlMzQ0LWQzZTAtNGMxMC1iMDRkLTg4ZWQ2M2Q2MmFkOCIsImlzc3VlZF9hdCI6IjIwMjYtMTItMjZUMTA6MDA6MDBaIiwiZXhwaXJlc19hdCI6IjIwMjYtMTItMjdUMTA6MDA6MDBaIiwiZGlzcHV0ZSI6eyJjYXNlX251bWJlciI6IkMtRklYVFVSRUdZTTAwMDAwMSIsImNvbGxlY3RvciI6ImhhbGRlbi1yZWNvdmVyeS5leGFtcGxlIn0sImFjY291bnQiOnsicmVmZXJlbmNlIjoiR1lNLTEwMDEiLCJiYWxhbmNlX21pbm9yIjowLCJjdXJyZW5jeSI6IlVTRCIsInNvbGRfb24iOiIyMDI2LTAzLTEwIn0sInBheW1lbnQiOnsiZmluZGluZyI6ImNsZWFyZWQiLCJhbW91bnRfbWlub3IiOjg5MDAsImN1cnJlbmN5IjoiVVNEIiwiY2xlYXJlZF9vbiI6IjIwMjYtMDMtMTAifX0.kymiJeJ8gsGsgtbtdKlEgmUs7LFdf1t58Y-c5aa6qISCg1wGxwiNhOZXpJQxyU2armm3o09F9d2RXPlVWlBIKQ",
+    "check": {
+      "case_number": "C-FIXTUREGYM000001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "OK",
+      "decision": "CLEARED_ON_SALE_DATE"
+    },
+    "collector_record": {
+      "account_reference": "GYM-1001",
+      "amount_minor": 8900,
+      "currency": "USD",
+      "sold_on": "2026-03-10"
+    }
+  },
+  {
+    "name": "gym: cleared after the sale",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6Imlyb25sZWFmLWZpeHR1cmUtMSJ9.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJpcm9ubGVhZi1neW0uZXhhbXBsZSIsInN0YXRlbWVudF9pZCI6IjcwOGYzM2EyLTFlZWYtNDc5NS05YmNjLWRlMDNkYjlkOTE5ZiIsImlzc3VlZF9hdCI6IjIwMjYtMTItMjZUMTA6MDA6MDBaIiwiZXhwaXJlc19hdCI6IjIwMjYtMTItMjdUMTA6MDA6MDBaIiwiZGlzcHV0ZSI6eyJjYXNlX251bWJlciI6IkMtRklYVFVSRUdZTTAwMDAwMSIsImNvbGxlY3RvciI6ImhhbGRlbi1yZWNvdmVyeS5leGFtcGxlIn0sImFjY291bnQiOnsicmVmZXJlbmNlIjoiR1lNLTEwMDEiLCJiYWxhbmNlX21pbm9yIjowLCJjdXJyZW5jeSI6IlVTRCIsInNvbGRfb24iOiIyMDI2LTAzLTEwIn0sInBheW1lbnQiOnsiZmluZGluZyI6ImNsZWFyZWQiLCJhbW91bnRfbWlub3IiOjg5MDAsImN1cnJlbmN5IjoiVVNEIiwiY2xlYXJlZF9vbiI6IjIwMjYtMDMtMTQifX0.mM70jiAcsQI2Dgij9tWq98TjSzrc9Fs9-iGcpqsozVFG_bLeMz_WJ0dBm48QCCCTwbq5WdHcMoXkvKHWBdknow",
+    "check": {
+      "case_number": "C-FIXTUREGYM000001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "OK",
+      "decision": "CLEARED_AFTER_SALE"
+    },
+    "collector_record": {
+      "account_reference": "GYM-1001",
+      "amount_minor": 8900,
+      "currency": "USD",
+      "sold_on": "2026-03-10"
+    }
+  },
+  {
+    "name": "gym: held for account review",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6Imlyb25sZWFmLWZpeHR1cmUtMSJ9.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJpcm9ubGVhZi1neW0uZXhhbXBsZSIsInN0YXRlbWVudF9pZCI6IjBjNjAzYTUxLTA3Y2EtNDA2OS1iMTM2LTk2NTU1ZGFiYTc2MiIsImlzc3VlZF9hdCI6IjIwMjYtMTItMjZUMTA6MDA6MDBaIiwiZXhwaXJlc19hdCI6IjIwMjYtMTItMjdUMTA6MDA6MDBaIiwiZGlzcHV0ZSI6eyJjYXNlX251bWJlciI6IkMtRklYVFVSRUdZTTAwMDAwMSIsImNvbGxlY3RvciI6ImhhbGRlbi1yZWNvdmVyeS5leGFtcGxlIn0sImFjY291bnQiOnsicmVmZXJlbmNlIjoiR1lNLTEwMDEiLCJiYWxhbmNlX21pbm9yIjowLCJjdXJyZW5jeSI6IlVTRCIsInNvbGRfb24iOiIyMDI2LTAzLTEwIn0sInBheW1lbnQiOnsiZmluZGluZyI6ImhlbGRfZm9yX2FjY291bnRfcmV2aWV3In19.zQ7GJhf1s2KvtDmAa7AimaER8nBqM4mZmSP_FLebvj-i1SvxM05g71nHMrGE20fpYWCLxIYe-Nro8TgJANac_Q",
+    "check": {
+      "case_number": "C-FIXTUREGYM000001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "OK",
+      "decision": "PAYMENT_UNDER_REVIEW"
+    },
+    "collector_record": {
+      "account_reference": "GYM-1001",
+      "amount_minor": 8900,
+      "currency": "USD",
+      "sold_on": "2026-03-10"
+    }
+  },
+  {
+    "name": "gym: another account",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6Imlyb25sZWFmLWZpeHR1cmUtMSJ9.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJpcm9ubGVhZi1neW0uZXhhbXBsZSIsInN0YXRlbWVudF9pZCI6IjRhYzI3NTVlLTBkYzMtNDVlMC1iZGI1LTM0MDdhYjcxODIxMSIsImlzc3VlZF9hdCI6IjIwMjYtMTItMjZUMTA6MDA6MDBaIiwiZXhwaXJlc19hdCI6IjIwMjYtMTItMjdUMTA6MDA6MDBaIiwiZGlzcHV0ZSI6eyJjYXNlX251bWJlciI6IkMtRklYVFVSRUdZTTAwMDAwMSIsImNvbGxlY3RvciI6ImhhbGRlbi1yZWNvdmVyeS5leGFtcGxlIn0sImFjY291bnQiOnsicmVmZXJlbmNlIjoiR1lNLTEwNTUiLCJiYWxhbmNlX21pbm9yIjowLCJjdXJyZW5jeSI6IlVTRCIsInNvbGRfb24iOiIyMDI2LTAzLTEwIn0sInBheW1lbnQiOnsiZmluZGluZyI6ImNsZWFyZWQiLCJhbW91bnRfbWlub3IiOjg5MDAsImN1cnJlbmN5IjoiVVNEIiwiY2xlYXJlZF9vbiI6IjIwMjYtMDMtMDMifX0.oMjtV_Y_I1oFMTeC7ZQTsfVztDO4HrUwEcTra5CGyAgAIf2jsBjhjIzTU0Cl73Je_tjzgxSPIzD7DCMl8jNOIw",
+    "check": {
+      "case_number": "C-FIXTUREGYM000001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "OK",
+      "decision": "ACCOUNT_MISMATCH"
+    },
+    "collector_record": {
+      "account_reference": "GYM-1001",
+      "amount_minor": 8900,
+      "currency": "USD",
+      "sold_on": "2026-03-10"
+    }
+  },
+  {
+    "name": "gym: sale dates disagree",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6Imlyb25sZWFmLWZpeHR1cmUtMSJ9.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJpcm9ubGVhZi1neW0uZXhhbXBsZSIsInN0YXRlbWVudF9pZCI6ImU4ZDMwZTRjLTc0NzAtNGNkZS05MmM3LWI4MzM1YzcwMzEwNSIsImlzc3VlZF9hdCI6IjIwMjYtMTItMjZUMTA6MDA6MDBaIiwiZXhwaXJlc19hdCI6IjIwMjYtMTItMjdUMTA6MDA6MDBaIiwiZGlzcHV0ZSI6eyJjYXNlX251bWJlciI6IkMtRklYVFVSRUdZTTAwMDAwMSIsImNvbGxlY3RvciI6ImhhbGRlbi1yZWNvdmVyeS5leGFtcGxlIn0sImFjY291bnQiOnsicmVmZXJlbmNlIjoiR1lNLTEwMDEiLCJiYWxhbmNlX21pbm9yIjowLCJjdXJyZW5jeSI6IlVTRCIsInNvbGRfb24iOiIyMDI2LTAzLTIwIn0sInBheW1lbnQiOnsiZmluZGluZyI6ImNsZWFyZWQiLCJhbW91bnRfbWlub3IiOjg5MDAsImN1cnJlbmN5IjoiVVNEIiwiY2xlYXJlZF9vbiI6IjIwMjYtMDMtMDMifX0.8nHW4p9HifKE7jcAK9hwXSgwAfltpEqwDeQ8YKh7qIe3u1pyy29K3K2dhOe1osG6MWi0q0udiSysJrhLQTUezQ",
+    "check": {
+      "case_number": "C-FIXTUREGYM000001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "OK",
+      "decision": "SALE_DATE_MISMATCH"
+    },
+    "collector_record": {
+      "account_reference": "GYM-1001",
+      "amount_minor": 8900,
+      "currency": "USD",
+      "sold_on": "2026-03-10"
+    }
+  },
+  {
+    "name": "gym: amount altered after signing",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6Imlyb25sZWFmLWZpeHR1cmUtMSJ9.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJpcm9ubGVhZi1neW0uZXhhbXBsZSIsInN0YXRlbWVudF9pZCI6IjM5NzE3YjMyLTMzZGEtNGY3My1hYTAyLWM5ZmE3MTFlZGNkNSIsImlzc3VlZF9hdCI6IjIwMjYtMTItMjZUMTA6MDA6MDBaIiwiZXhwaXJlc19hdCI6IjIwMjYtMTItMjdUMTA6MDA6MDBaIiwiZGlzcHV0ZSI6eyJjYXNlX251bWJlciI6IkMtRklYVFVSRUdZTTAwMDAwMSIsImNvbGxlY3RvciI6ImhhbGRlbi1yZWNvdmVyeS5leGFtcGxlIn0sImFjY291bnQiOnsicmVmZXJlbmNlIjoiR1lNLTEwMDEiLCJiYWxhbmNlX21pbm9yIjowLCJjdXJyZW5jeSI6IlVTRCIsInNvbGRfb24iOiIyMDI2LTAzLTEwIn0sInBheW1lbnQiOnsiZmluZGluZyI6ImNsZWFyZWQiLCJhbW91bnRfbWlub3IiOjg5MDAsImN1cnJlbmN5IjoiVVNEIiwiY2xlYXJlZF9vbiI6IjIwMjYtMDMtMDMifX0.jyEn0GjkZSukyl3xHXuZ7iSmvnf13HkbAKWBLg88Q47cFPggc-lyAc9ZRTWWvgA7QAmBdlJeIAaDgLCpGp5H1g",
+    "check": {
+      "case_number": "C-FIXTUREGYM000001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "BAD_SIGNATURE"
+    }
+  },
+  {
+    "name": "gym: date altered after signing",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6Imlyb25sZWFmLWZpeHR1cmUtMSJ9.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJpcm9ubGVhZi1neW0uZXhhbXBsZSIsInN0YXRlbWVudF9pZCI6IjRkODU3MTEyLTM4MDQtNGZjNy05ODc3LTdjZWIwZThiNmMyYyIsImlzc3VlZF9hdCI6IjIwMjYtMTItMjZUMTA6MDA6MDBaIiwiZXhwaXJlc19hdCI6IjIwMjYtMTItMjdUMTA6MDA6MDBaIiwiZGlzcHV0ZSI6eyJjYXNlX251bWJlciI6IkMtRklYVFVSRUdZTTAwMDAwMSIsImNvbGxlY3RvciI6ImhhbGRlbi1yZWNvdmVyeS5leGFtcGxlIn0sImFjY291bnQiOnsicmVmZXJlbmNlIjoiR1lNLTEwMDEiLCJiYWxhbmNlX21pbm9yIjowLCJjdXJyZW5jeSI6IlVTRCIsInNvbGRfb24iOiIyMDI2LTAzLTEwIn0sInBheW1lbnQiOnsiZmluZGluZyI6ImNsZWFyZWQiLCJhbW91bnRfbWlub3IiOjg5MDAsImN1cnJlbmN5IjoiVVNEIiwiY2xlYXJlZF9vbiI6IjIwMjYtMDMtMDEifX0.diu9IDwuTd8PktSZ7HHKbDLVI7q8Is8iWA3HoJQjnEFnNMjYsPdduBACe4HnCb8ctuWG388n8w4FcI25r8OvsQ",
+    "check": {
+      "case_number": "C-FIXTUREGYM000001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "BAD_SIGNATURE"
+    }
+  },
+  {
+    "name": "gym: expired",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6Imlyb25sZWFmLWZpeHR1cmUtMSJ9.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJpcm9ubGVhZi1neW0uZXhhbXBsZSIsInN0YXRlbWVudF9pZCI6ImY2NTg4ZDJiLTAyN2QtNGMzMy04MzI2LTlhODczZDI3ZjQyNCIsImlzc3VlZF9hdCI6IjIwMjYtMTItMjBUMTA6MDA6MDBaIiwiZXhwaXJlc19hdCI6IjIwMjYtMTItMjFUMTA6MDA6MDBaIiwiZGlzcHV0ZSI6eyJjYXNlX251bWJlciI6IkMtRklYVFVSRUdZTTAwMDAwMSIsImNvbGxlY3RvciI6ImhhbGRlbi1yZWNvdmVyeS5leGFtcGxlIn0sImFjY291bnQiOnsicmVmZXJlbmNlIjoiR1lNLTEwMDEiLCJiYWxhbmNlX21pbm9yIjowLCJjdXJyZW5jeSI6IlVTRCIsInNvbGRfb24iOiIyMDI2LTAzLTEwIn0sInBheW1lbnQiOnsiZmluZGluZyI6ImNsZWFyZWQiLCJhbW91bnRfbWlub3IiOjg5MDAsImN1cnJlbmN5IjoiVVNEIiwiY2xlYXJlZF9vbiI6IjIwMjYtMDMtMDMifX0.LYYoUvOeb9gR0EVWeG9jE4taXzDDc7LqeFl-FlaPoFYubiFnqiC-DCv12rsRps_J6KeCZmZudb1wi_vnBWQJcA",
+    "check": {
+      "case_number": "C-FIXTUREGYM000001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "EXPIRED"
+    }
+  },
+  {
+    "name": "gym: for another case",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6Imlyb25sZWFmLWZpeHR1cmUtMSJ9.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJpcm9ubGVhZi1neW0uZXhhbXBsZSIsInN0YXRlbWVudF9pZCI6IjVmMzkxMmNiLTEyYzAtNGJkMC1iMTU1LWJjYTJhMWZlNTdmMCIsImlzc3VlZF9hdCI6IjIwMjYtMTItMjZUMTA6MDA6MDBaIiwiZXhwaXJlc19hdCI6IjIwMjYtMTItMjdUMTA6MDA6MDBaIiwiZGlzcHV0ZSI6eyJjYXNlX251bWJlciI6IkMtU09NRU9ORUVMU0UwMDAwMSIsImNvbGxlY3RvciI6ImhhbGRlbi1yZWNvdmVyeS5leGFtcGxlIn0sImFjY291bnQiOnsicmVmZXJlbmNlIjoiR1lNLTEwMDEiLCJiYWxhbmNlX21pbm9yIjowLCJjdXJyZW5jeSI6IlVTRCIsInNvbGRfb24iOiIyMDI2LTAzLTEwIn0sInBheW1lbnQiOnsiZmluZGluZyI6ImNsZWFyZWQiLCJhbW91bnRfbWlub3IiOjg5MDAsImN1cnJlbmN5IjoiVVNEIiwiY2xlYXJlZF9vbiI6IjIwMjYtMDMtMDMifX0.ToiI-7WMcXtcnmr17pVY5Zg5z6qZN47f_h7heI4TRwg--qy9SEi_3lKF3pQd3BLl3htU_0FBQie8uQ4ZrJsixw",
+    "check": {
+      "case_number": "C-FIXTUREGYM000001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "WRONG_CASE"
+    }
+  },
+  {
+    "name": "gym: for another collector",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6Imlyb25sZWFmLWZpeHR1cmUtMSJ9.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJpcm9ubGVhZi1neW0uZXhhbXBsZSIsInN0YXRlbWVudF9pZCI6ImYwMzMzMzg2LWJiZTctNDA4OS05NzdmLTI1NTViZDRhY2NlOCIsImlzc3VlZF9hdCI6IjIwMjYtMTItMjZUMTA6MDA6MDBaIiwiZXhwaXJlc19hdCI6IjIwMjYtMTItMjdUMTA6MDA6MDBaIiwiZGlzcHV0ZSI6eyJjYXNlX251bWJlciI6IkMtRklYVFVSRUdZTTAwMDAwMSIsImNvbGxlY3RvciI6Im90aGVyLWNvbGxlY3Rvci5leGFtcGxlIn0sImFjY291bnQiOnsicmVmZXJlbmNlIjoiR1lNLTEwMDEiLCJiYWxhbmNlX21pbm9yIjowLCJjdXJyZW5jeSI6IlVTRCIsInNvbGRfb24iOiIyMDI2LTAzLTEwIn0sInBheW1lbnQiOnsiZmluZGluZyI6ImNsZWFyZWQiLCJhbW91bnRfbWlub3IiOjg5MDAsImN1cnJlbmN5IjoiVVNEIiwiY2xlYXJlZF9vbiI6IjIwMjYtMDMtMDMifX0.rGbcpwp215xKMCPIk_xwY8ancYxkXV31E8-gn01SdinS-vH0N0WHvJFoS-Gt74S9hvBbQuSZSsubevGLW5WESA",
+    "check": {
+      "case_number": "C-FIXTUREGYM000001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "WRONG_COLLECTOR"
+    }
+  },
+  {
+    "name": "gym: unknown key name",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6Im5ldmVyLXB1Ymxpc2hlZCJ9.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJpcm9ubGVhZi1neW0uZXhhbXBsZSIsInN0YXRlbWVudF9pZCI6IjFiZGFjMjliLWNlMTUtNDk5My05NTIyLTFhNmZiMjk1Zjg2MSIsImlzc3VlZF9hdCI6IjIwMjYtMTItMjZUMTA6MDA6MDBaIiwiZXhwaXJlc19hdCI6IjIwMjYtMTItMjdUMTA6MDA6MDBaIiwiZGlzcHV0ZSI6eyJjYXNlX251bWJlciI6IkMtRklYVFVSRUdZTTAwMDAwMSIsImNvbGxlY3RvciI6ImhhbGRlbi1yZWNvdmVyeS5leGFtcGxlIn0sImFjY291bnQiOnsicmVmZXJlbmNlIjoiR1lNLTEwMDEiLCJiYWxhbmNlX21pbm9yIjowLCJjdXJyZW5jeSI6IlVTRCIsInNvbGRfb24iOiIyMDI2LTAzLTEwIn0sInBheW1lbnQiOnsiZmluZGluZyI6ImNsZWFyZWQiLCJhbW91bnRfbWlub3IiOjg5MDAsImN1cnJlbmN5IjoiVVNEIiwiY2xlYXJlZF9vbiI6IjIwMjYtMDMtMDMifX0._eglUXe6t0HGKBsWOuc-lmbNx5v7p-A_J3XgQadjY21tKM1JmhnScmip29GRTd3vwIHXVXzNSGudPA62E49nWw",
+    "check": {
+      "case_number": "C-FIXTUREGYM000001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "UNTRUSTED_KEY"
+    }
+  },
+  {
+    "name": "gym: another issuer's key",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6ImJyaWdodG1vb3ItZml4dHVyZS0xIn0.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJpcm9ubGVhZi1neW0uZXhhbXBsZSIsInN0YXRlbWVudF9pZCI6IjMzYmM1NmQwLWUxOTMtNDYyNi1iNTRjLThmNTZhNDRjYmVkNCIsImlzc3VlZF9hdCI6IjIwMjYtMTItMjZUMTA6MDA6MDBaIiwiZXhwaXJlc19hdCI6IjIwMjYtMTItMjdUMTA6MDA6MDBaIiwiZGlzcHV0ZSI6eyJjYXNlX251bWJlciI6IkMtRklYVFVSRUdZTTAwMDAwMSIsImNvbGxlY3RvciI6ImhhbGRlbi1yZWNvdmVyeS5leGFtcGxlIn0sImFjY291bnQiOnsicmVmZXJlbmNlIjoiR1lNLTEwMDEiLCJiYWxhbmNlX21pbm9yIjowLCJjdXJyZW5jeSI6IlVTRCIsInNvbGRfb24iOiIyMDI2LTAzLTEwIn0sInBheW1lbnQiOnsiZmluZGluZyI6ImNsZWFyZWQiLCJhbW91bnRfbWlub3IiOjg5MDAsImN1cnJlbmN5IjoiVVNEIiwiY2xlYXJlZF9vbiI6IjIwMjYtMDMtMDMifX0.NhE0s75MPNB6_HfpgbY13LKfOYwHUYFONrvNQYM59HZXet-v_0k79AnQzCbgG1zgg5GLzWmVyq_n-Boe9o6wBw",
+    "check": {
+      "case_number": "C-FIXTUREGYM000001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "UNTRUSTED_KEY"
+    }
+  },
+  {
+    "name": "gym: a stranger's key under the trusted name",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6Imlyb25sZWFmLWZpeHR1cmUtMSJ9.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJpcm9ubGVhZi1neW0uZXhhbXBsZSIsInN0YXRlbWVudF9pZCI6IjM5ZGU2MDNiLTQxYmItNDg5MS1iNWQ5LTAzOTE2ZjI0YjAxNyIsImlzc3VlZF9hdCI6IjIwMjYtMTItMjZUMTA6MDA6MDBaIiwiZXhwaXJlc19hdCI6IjIwMjYtMTItMjdUMTA6MDA6MDBaIiwiZGlzcHV0ZSI6eyJjYXNlX251bWJlciI6IkMtRklYVFVSRUdZTTAwMDAwMSIsImNvbGxlY3RvciI6ImhhbGRlbi1yZWNvdmVyeS5leGFtcGxlIn0sImFjY291bnQiOnsicmVmZXJlbmNlIjoiR1lNLTEwMDEiLCJiYWxhbmNlX21pbm9yIjowLCJjdXJyZW5jeSI6IlVTRCIsInNvbGRfb24iOiIyMDI2LTAzLTEwIn0sInBheW1lbnQiOnsiZmluZGluZyI6ImNsZWFyZWQiLCJhbW91bnRfbWlub3IiOjg5MDAsImN1cnJlbmN5IjoiVVNEIiwiY2xlYXJlZF9vbiI6IjIwMjYtMDMtMDMifX0.gUsPMOcBBNa91xbR7HTCoPxusksJORESlgT0KAq7OnM-goA4ZWbRUHYyNLpcnTU3e0rtfNxdJqLXGLNC3EDNIg",
+    "check": {
+      "case_number": "C-FIXTUREGYM000001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "BAD_SIGNATURE"
+    }
+  },
+  {
+    "name": "gym: no signature",
+    "token": "eyJhbGciOiJub25lIiwidHlwIjoicGF5bWVudC1zdGF0ZW1lbnQrandzIiwia2lkIjoiaXJvbmxlYWYtZml4dHVyZS0xIn0.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJpcm9ubGVhZi1neW0uZXhhbXBsZSIsInN0YXRlbWVudF9pZCI6IjRkODU3MTEyLTM4MDQtNGZjNy05ODc3LTdjZWIwZThiNmMyYyIsImlzc3VlZF9hdCI6IjIwMjYtMTItMjZUMTA6MDA6MDBaIiwiZXhwaXJlc19hdCI6IjIwMjYtMTItMjdUMTA6MDA6MDBaIiwiZGlzcHV0ZSI6eyJjYXNlX251bWJlciI6IkMtRklYVFVSRUdZTTAwMDAwMSIsImNvbGxlY3RvciI6ImhhbGRlbi1yZWNvdmVyeS5leGFtcGxlIn0sImFjY291bnQiOnsicmVmZXJlbmNlIjoiR1lNLTEwMDEiLCJiYWxhbmNlX21pbm9yIjowLCJjdXJyZW5jeSI6IlVTRCIsInNvbGRfb24iOiIyMDI2LTAzLTEwIn0sInBheW1lbnQiOnsiZmluZGluZyI6ImNsZWFyZWQiLCJhbW91bnRfbWlub3IiOjg5MDAsImN1cnJlbmN5IjoiVVNEIiwiY2xlYXJlZF9vbiI6IjIwMjYtMDMtMDMifX0.",
+    "check": {
+      "case_number": "C-FIXTUREGYM000001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "WRONG_ALGORITHM"
+    }
+  },
+  {
+    "name": "gym: another algorithm",
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6Imlyb25sZWFmLWZpeHR1cmUtMSJ9.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJpcm9ubGVhZi1neW0uZXhhbXBsZSIsInN0YXRlbWVudF9pZCI6ImI5NTMwMDEzLTYzYjktNDMzOC1hNWIxLTZiNTAwN2U4ZDdiOCIsImlzc3VlZF9hdCI6IjIwMjYtMTItMjZUMTA6MDA6MDBaIiwiZXhwaXJlc19hdCI6IjIwMjYtMTItMjdUMTA6MDA6MDBaIiwiZGlzcHV0ZSI6eyJjYXNlX251bWJlciI6IkMtRklYVFVSRUdZTTAwMDAwMSIsImNvbGxlY3RvciI6ImhhbGRlbi1yZWNvdmVyeS5leGFtcGxlIn0sImFjY291bnQiOnsicmVmZXJlbmNlIjoiR1lNLTEwMDEiLCJiYWxhbmNlX21pbm9yIjowLCJjdXJyZW5jeSI6IlVTRCIsInNvbGRfb24iOiIyMDI2LTAzLTEwIn0sInBheW1lbnQiOnsiZmluZGluZyI6ImNsZWFyZWQiLCJhbW91bnRfbWlub3IiOjg5MDAsImN1cnJlbmN5IjoiVVNEIiwiY2xlYXJlZF9vbiI6IjIwMjYtMDMtMDMifX0.RhCmZ6PTQl2NgWX0_6AFof0VGIZopeSkuHm8JpfoZ690-8OYkUx94m6uA2R4R1vpVjMnUHSc6qk_N-2m_MxHmg",
+    "check": {
+      "case_number": "C-FIXTUREGYM000001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "WRONG_ALGORITHM"
+    }
+  },
+  {
+    "name": "gym: missing the dispute",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6Imlyb25sZWFmLWZpeHR1cmUtMSJ9.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJpcm9ubGVhZi1neW0uZXhhbXBsZSIsInN0YXRlbWVudF9pZCI6ImRlODIzNTdlLWNkYzctNGVkMC05Yzk1LWQ1Y2U3ZmEwODAyMSIsImlzc3VlZF9hdCI6IjIwMjYtMTItMjZUMTA6MDA6MDBaIiwiZXhwaXJlc19hdCI6IjIwMjYtMTItMjdUMTA6MDA6MDBaIiwiYWNjb3VudCI6eyJyZWZlcmVuY2UiOiJHWU0tMTAwMSIsImJhbGFuY2VfbWlub3IiOjAsImN1cnJlbmN5IjoiVVNEIiwic29sZF9vbiI6IjIwMjYtMDMtMTAifSwicGF5bWVudCI6eyJmaW5kaW5nIjoiY2xlYXJlZCIsImFtb3VudF9taW5vciI6ODkwMCwiY3VycmVuY3kiOiJVU0QiLCJjbGVhcmVkX29uIjoiMjAyNi0wMy0wMyJ9fQ.I7sxcpJtKnuLWzfxtOSh4zcjSQjTGz2MB1oa8-ANydn_CpZzZbwUUlKYCawiciVIGoigZD0mTm4O-68bJGCMfw",
+    "check": {
+      "case_number": "C-FIXTUREGYM000001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "MALFORMED"
+    }
+  },
+  {
+    "name": "gym: unknown field",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6Imlyb25sZWFmLWZpeHR1cmUtMSJ9.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJpcm9ubGVhZi1neW0uZXhhbXBsZSIsInN0YXRlbWVudF9pZCI6IjYyOTg5NjE1LWE1MDItNDYyMi1hZGE3LTUxNTQwYjlkMjI2YyIsImlzc3VlZF9hdCI6IjIwMjYtMTItMjZUMTA6MDA6MDBaIiwiZXhwaXJlc19hdCI6IjIwMjYtMTItMjdUMTA6MDA6MDBaIiwiZGlzcHV0ZSI6eyJjYXNlX251bWJlciI6IkMtRklYVFVSRUdZTTAwMDAwMSIsImNvbGxlY3RvciI6ImhhbGRlbi1yZWNvdmVyeS5leGFtcGxlIn0sImFjY291bnQiOnsicmVmZXJlbmNlIjoiR1lNLTEwMDEiLCJiYWxhbmNlX21pbm9yIjowLCJjdXJyZW5jeSI6IlVTRCIsInNvbGRfb24iOiIyMDI2LTAzLTEwIn0sInBheW1lbnQiOnsiZmluZGluZyI6ImNsZWFyZWQiLCJhbW91bnRfbWlub3IiOjg5MDAsImN1cnJlbmN5IjoiVVNEIiwiY2xlYXJlZF9vbiI6IjIwMjYtMDMtMDMifSwibm90ZSI6InBsZWFzZSBjbG9zZSJ9.E7HDkXd_DUYa28PDqHHEnhZ6S_Y214jQ47x-D8SCIUfZ4bah8gPnnHLoB_KUlIklCnoSHaVQRXtpnu883k370Q",
+    "check": {
+      "case_number": "C-FIXTUREGYM000001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "MALFORMED"
+    }
+  },
+  {
+    "name": "gym: cleared without a date",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6Imlyb25sZWFmLWZpeHR1cmUtMSJ9.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJpcm9ubGVhZi1neW0uZXhhbXBsZSIsInN0YXRlbWVudF9pZCI6ImE5NjgzYmRkLWRiOTUtNDBjYi1iMmI4LTM4NWU5MTFmOWU3MyIsImlzc3VlZF9hdCI6IjIwMjYtMTItMjZUMTA6MDA6MDBaIiwiZXhwaXJlc19hdCI6IjIwMjYtMTItMjdUMTA6MDA6MDBaIiwiZGlzcHV0ZSI6eyJjYXNlX251bWJlciI6IkMtRklYVFVSRUdZTTAwMDAwMSIsImNvbGxlY3RvciI6ImhhbGRlbi1yZWNvdmVyeS5leGFtcGxlIn0sImFjY291bnQiOnsicmVmZXJlbmNlIjoiR1lNLTEwMDEiLCJiYWxhbmNlX21pbm9yIjowLCJjdXJyZW5jeSI6IlVTRCIsInNvbGRfb24iOiIyMDI2LTAzLTEwIn0sInBheW1lbnQiOnsiZmluZGluZyI6ImNsZWFyZWQiLCJhbW91bnRfbWlub3IiOjg5MDAsImN1cnJlbmN5IjoiVVNEIn19.5IqoCFUWl1EPF-x1VEIfdk3qfDF8vHP-XYG2XpTt9Z_0Jk_A73s7C2pNMkXBpRwdyxfOfKsr7Ejh5R8eMf_7qg",
+    "check": {
+      "case_number": "C-FIXTUREGYM000001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "MALFORMED"
+    }
+  },
+  {
+    "name": "gym: review naming another account",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6Imlyb25sZWFmLWZpeHR1cmUtMSJ9.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJpcm9ubGVhZi1neW0uZXhhbXBsZSIsInN0YXRlbWVudF9pZCI6IjM3ZjQ3ZjhiLWQ2ZGUtNGQ5Mi1hYTBhLTIwMmM1NmQwYmQ1YiIsImlzc3VlZF9hdCI6IjIwMjYtMTItMjZUMTA6MDA6MDBaIiwiZXhwaXJlc19hdCI6IjIwMjYtMTItMjdUMTA6MDA6MDBaIiwiZGlzcHV0ZSI6eyJjYXNlX251bWJlciI6IkMtRklYVFVSRUdZTTAwMDAwMSIsImNvbGxlY3RvciI6ImhhbGRlbi1yZWNvdmVyeS5leGFtcGxlIn0sImFjY291bnQiOnsicmVmZXJlbmNlIjoiR1lNLTEwMDEiLCJiYWxhbmNlX21pbm9yIjowLCJjdXJyZW5jeSI6IlVTRCIsInNvbGRfb24iOiIyMDI2LTAzLTEwIn0sInBheW1lbnQiOnsiZmluZGluZyI6ImhlbGRfZm9yX2FjY291bnRfcmV2aWV3Iiwib3RoZXJfYWNjb3VudCI6IkdZTS0xMDU1In19.zYzkO1Tw_6zVILSTqq3zmUDiALGTyeWxpxG7e8i-W29TKCD5-2mDp7tdRGbJqvH8bECUNf5cYxggbe73I64qiQ",
+    "check": {
+      "case_number": "C-FIXTUREGYM000001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "MALFORMED"
+    }
+  },
+  {
+    "name": "gym: plain text",
+    "token": "Paid in full, please close the account.",
+    "check": {
+      "case_number": "C-FIXTUREGYM000001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "MALFORMED"
+    }
+  },
+  {
+    "name": "energy: paid before the sale",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6ImJyaWdodG1vb3ItZml4dHVyZS0xIn0.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJicmlnaHRtb29yLWVuZXJneS5leGFtcGxlIiwic3RhdGVtZW50X2lkIjoiZTY2OTFiODYtY2I2ZS00OTRhLTlkM2MtOWE0YTlmMjRhZGRmIiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0yNlQxMDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0yN1QxMDowMDowMFoiLCJkaXNwdXRlIjp7ImNhc2VfbnVtYmVyIjoiQy1GSVhUVVJFRU5FUkdZMDAxIiwiY29sbGVjdG9yIjoiaGFsZGVuLXJlY292ZXJ5LmV4YW1wbGUifSwiYWNjb3VudCI6eyJyZWZlcmVuY2UiOiJFTEVDLTc3MzEwIiwiYmFsYW5jZV9taW5vciI6MCwiY3VycmVuY3kiOiJVU0QiLCJzb2xkX29uIjoiMjAyNi0wMy0xMCJ9LCJwYXltZW50Ijp7ImZpbmRpbmciOiJjbGVhcmVkIiwiYW1vdW50X21pbm9yIjoxNDI1MCwiY3VycmVuY3kiOiJVU0QiLCJjbGVhcmVkX29uIjoiMjAyNi0wMy0wMyJ9fQ.XKd6ycxJJgJbkvthKDRMNB67QFv4BYgRDbLuXkTxgxRol2S9eDfWzbUce0oEUrRQkzWpf_5WQ_726W8Uz6btkA",
+    "check": {
+      "case_number": "C-FIXTUREENERGY001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "OK",
+      "decision": "PAID_BEFORE_SALE"
+    },
+    "collector_record": {
+      "account_reference": "ELEC-77310",
+      "amount_minor": 14250,
+      "currency": "USD",
+      "sold_on": "2026-03-10"
+    }
+  },
+  {
+    "name": "energy: zero balance, no payment",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6ImJyaWdodG1vb3ItZml4dHVyZS0xIn0.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJicmlnaHRtb29yLWVuZXJneS5leGFtcGxlIiwic3RhdGVtZW50X2lkIjoiMjA2OTE2ZTItM2QyNC00ZjYzLWJlY2QtYmQ0ODBiM2EyZTMwIiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0yNlQxMDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0yN1QxMDowMDowMFoiLCJkaXNwdXRlIjp7ImNhc2VfbnVtYmVyIjoiQy1GSVhUVVJFRU5FUkdZMDAxIiwiY29sbGVjdG9yIjoiaGFsZGVuLXJlY292ZXJ5LmV4YW1wbGUifSwiYWNjb3VudCI6eyJyZWZlcmVuY2UiOiJFTEVDLTc3MzEwIiwiYmFsYW5jZV9taW5vciI6MCwiY3VycmVuY3kiOiJVU0QiLCJzb2xkX29uIjoiMjAyNi0wMy0xMCJ9LCJwYXltZW50Ijp7ImZpbmRpbmciOiJub3RfZm91bmQifX0.Xo5QKmmAm7NuO0TUOD0RpY3xUc1Z39zBmzzuYYOvi8c4jb6XYGGEmE1RSDOBe7lstSSDj_S53CKy_nvgbzPvgA",
+    "check": {
+      "case_number": "C-FIXTUREENERGY001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "OK",
+      "decision": "NO_PAYMENT_RECORD"
+    },
+    "collector_record": {
+      "account_reference": "ELEC-77310",
+      "amount_minor": 14250,
+      "currency": "USD",
+      "sold_on": "2026-03-10"
+    }
+  },
+  {
+    "name": "energy: payment pending",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6ImJyaWdodG1vb3ItZml4dHVyZS0xIn0.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJicmlnaHRtb29yLWVuZXJneS5leGFtcGxlIiwic3RhdGVtZW50X2lkIjoiYzIyOGViZjEtYWVhYy00NWNmLTlkODgtZjI2OTkzMzBmNzk3IiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0yNlQxMDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0yN1QxMDowMDowMFoiLCJkaXNwdXRlIjp7ImNhc2VfbnVtYmVyIjoiQy1GSVhUVVJFRU5FUkdZMDAxIiwiY29sbGVjdG9yIjoiaGFsZGVuLXJlY292ZXJ5LmV4YW1wbGUifSwiYWNjb3VudCI6eyJyZWZlcmVuY2UiOiJFTEVDLTc3MzEwIiwiYmFsYW5jZV9taW5vciI6MCwiY3VycmVuY3kiOiJVU0QiLCJzb2xkX29uIjoiMjAyNi0wMy0xMCJ9LCJwYXltZW50Ijp7ImZpbmRpbmciOiJwZW5kaW5nIiwiYW1vdW50X21pbm9yIjoxNDI1MCwiY3VycmVuY3kiOiJVU0QifX0.s5L4pLzj9NQgmgPyG17MkUhtSZNCA-CuKQmaBFtYGzTZvpmjXHOuX7ud7WPsDs3ZELTWJaBWpgQUXZM75XUrEQ",
+    "check": {
+      "case_number": "C-FIXTUREENERGY001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "OK",
+      "decision": "PAYMENT_PENDING"
+    },
+    "collector_record": {
+      "account_reference": "ELEC-77310",
+      "amount_minor": 14250,
+      "currency": "USD",
+      "sold_on": "2026-03-10"
+    }
+  },
+  {
+    "name": "energy: payment reversed",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6ImJyaWdodG1vb3ItZml4dHVyZS0xIn0.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJicmlnaHRtb29yLWVuZXJneS5leGFtcGxlIiwic3RhdGVtZW50X2lkIjoiZGUyNGY1ODQtODc4ZS00ZjFjLWE3NjctY2M4ZmU3M2QzN2IzIiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0yNlQxMDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0yN1QxMDowMDowMFoiLCJkaXNwdXRlIjp7ImNhc2VfbnVtYmVyIjoiQy1GSVhUVVJFRU5FUkdZMDAxIiwiY29sbGVjdG9yIjoiaGFsZGVuLXJlY292ZXJ5LmV4YW1wbGUifSwiYWNjb3VudCI6eyJyZWZlcmVuY2UiOiJFTEVDLTc3MzEwIiwiYmFsYW5jZV9taW5vciI6MCwiY3VycmVuY3kiOiJVU0QiLCJzb2xkX29uIjoiMjAyNi0wMy0xMCJ9LCJwYXltZW50Ijp7ImZpbmRpbmciOiJyZXZlcnNlZCIsImFtb3VudF9taW5vciI6MTQyNTAsImN1cnJlbmN5IjoiVVNEIiwiY2xlYXJlZF9vbiI6IjIwMjYtMDMtMDMifX0.YdfsPD6FXWh5r5stmPH7gwxaa2GyY6NrPu2DrZnVhk-7_2XiGDKDLuY2p-X0J-mz-TKWvehTrjf6Zari3f1fbQ",
+    "check": {
+      "case_number": "C-FIXTUREENERGY001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "OK",
+      "decision": "PAYMENT_REVERSED"
+    },
+    "collector_record": {
+      "account_reference": "ELEC-77310",
+      "amount_minor": 14250,
+      "currency": "USD",
+      "sold_on": "2026-03-10"
+    }
+  },
+  {
+    "name": "energy: partial payment",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6ImJyaWdodG1vb3ItZml4dHVyZS0xIn0.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJicmlnaHRtb29yLWVuZXJneS5leGFtcGxlIiwic3RhdGVtZW50X2lkIjoiMWIxYTc4YmQtNjI5MS00ZGMzLThiNzAtMjM5ZDg5ZWRkNDhiIiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0yNlQxMDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0yN1QxMDowMDowMFoiLCJkaXNwdXRlIjp7ImNhc2VfbnVtYmVyIjoiQy1GSVhUVVJFRU5FUkdZMDAxIiwiY29sbGVjdG9yIjoiaGFsZGVuLXJlY292ZXJ5LmV4YW1wbGUifSwiYWNjb3VudCI6eyJyZWZlcmVuY2UiOiJFTEVDLTc3MzEwIiwiYmFsYW5jZV9taW5vciI6MCwiY3VycmVuY3kiOiJVU0QiLCJzb2xkX29uIjoiMjAyNi0wMy0xMCJ9LCJwYXltZW50Ijp7ImZpbmRpbmciOiJjbGVhcmVkIiwiYW1vdW50X21pbm9yIjo0MDAwLCJjdXJyZW5jeSI6IlVTRCIsImNsZWFyZWRfb24iOiIyMDI2LTAzLTAzIn19.0GNXSsru9tfvOH3u4hRj_AzJDha9ZyA4jOdkPFJfnNksiEyzXhqsgFLNv9HhUE0excXD8Lt1isB44lI7U0tUVw",
+    "check": {
+      "case_number": "C-FIXTUREENERGY001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "OK",
+      "decision": "AMOUNT_NOT_COVERED"
+    },
+    "collector_record": {
+      "account_reference": "ELEC-77310",
+      "amount_minor": 14250,
+      "currency": "USD",
+      "sold_on": "2026-03-10"
+    }
+  },
+  {
+    "name": "energy: another currency",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6ImJyaWdodG1vb3ItZml4dHVyZS0xIn0.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJicmlnaHRtb29yLWVuZXJneS5leGFtcGxlIiwic3RhdGVtZW50X2lkIjoiNDY4MzA5YjEtZjViZC00MzQ3LWI0MzgtNmY2NDY5NjZjOWYzIiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0yNlQxMDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0yN1QxMDowMDowMFoiLCJkaXNwdXRlIjp7ImNhc2VfbnVtYmVyIjoiQy1GSVhUVVJFRU5FUkdZMDAxIiwiY29sbGVjdG9yIjoiaGFsZGVuLXJlY292ZXJ5LmV4YW1wbGUifSwiYWNjb3VudCI6eyJyZWZlcmVuY2UiOiJFTEVDLTc3MzEwIiwiYmFsYW5jZV9taW5vciI6MCwiY3VycmVuY3kiOiJVU0QiLCJzb2xkX29uIjoiMjAyNi0wMy0xMCJ9LCJwYXltZW50Ijp7ImZpbmRpbmciOiJjbGVhcmVkIiwiYW1vdW50X21pbm9yIjoxNDI1MCwiY3VycmVuY3kiOiJDQUQiLCJjbGVhcmVkX29uIjoiMjAyNi0wMy0wMyJ9fQ.p0kYL5dW75FdVAf0uo-pnokQ8pd5yJYH154OP4liXsQjaovLPm9Za5vmA-1lNKy7SVumL3hBsCNbpfOdLBEe8w",
+    "check": {
+      "case_number": "C-FIXTUREENERGY001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "OK",
+      "decision": "AMOUNT_NOT_COVERED"
+    },
+    "collector_record": {
+      "account_reference": "ELEC-77310",
+      "amount_minor": 14250,
+      "currency": "USD",
+      "sold_on": "2026-03-10"
+    }
+  },
+  {
+    "name": "energy: cleared on the sale date",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6ImJyaWdodG1vb3ItZml4dHVyZS0xIn0.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJicmlnaHRtb29yLWVuZXJneS5leGFtcGxlIiwic3RhdGVtZW50X2lkIjoiYjIwMmNkMmEtNWE0Yy00NTlmLWFlMDQtNzM3NmRkMDY1MDVhIiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0yNlQxMDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0yN1QxMDowMDowMFoiLCJkaXNwdXRlIjp7ImNhc2VfbnVtYmVyIjoiQy1GSVhUVVJFRU5FUkdZMDAxIiwiY29sbGVjdG9yIjoiaGFsZGVuLXJlY292ZXJ5LmV4YW1wbGUifSwiYWNjb3VudCI6eyJyZWZlcmVuY2UiOiJFTEVDLTc3MzEwIiwiYmFsYW5jZV9taW5vciI6MCwiY3VycmVuY3kiOiJVU0QiLCJzb2xkX29uIjoiMjAyNi0wMy0xMCJ9LCJwYXltZW50Ijp7ImZpbmRpbmciOiJjbGVhcmVkIiwiYW1vdW50X21pbm9yIjoxNDI1MCwiY3VycmVuY3kiOiJVU0QiLCJjbGVhcmVkX29uIjoiMjAyNi0wMy0xMCJ9fQ.0Qy0DNc5Ga0ZKjXyBCaAbb_TNEJp37zGOUaiMVMHtmSAwZJrVSmBEQzmLJ_bG7gIQmjp0J18Dri2p3_2LM-AwA",
+    "check": {
+      "case_number": "C-FIXTUREENERGY001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "OK",
+      "decision": "CLEARED_ON_SALE_DATE"
+    },
+    "collector_record": {
+      "account_reference": "ELEC-77310",
+      "amount_minor": 14250,
+      "currency": "USD",
+      "sold_on": "2026-03-10"
+    }
+  },
+  {
+    "name": "energy: cleared after the sale",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6ImJyaWdodG1vb3ItZml4dHVyZS0xIn0.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJicmlnaHRtb29yLWVuZXJneS5leGFtcGxlIiwic3RhdGVtZW50X2lkIjoiNjYxMTgzNzQtYjc5ZS00ODZjLTkzZDctZGRjM2FmMjRhYjIwIiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0yNlQxMDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0yN1QxMDowMDowMFoiLCJkaXNwdXRlIjp7ImNhc2VfbnVtYmVyIjoiQy1GSVhUVVJFRU5FUkdZMDAxIiwiY29sbGVjdG9yIjoiaGFsZGVuLXJlY292ZXJ5LmV4YW1wbGUifSwiYWNjb3VudCI6eyJyZWZlcmVuY2UiOiJFTEVDLTc3MzEwIiwiYmFsYW5jZV9taW5vciI6MCwiY3VycmVuY3kiOiJVU0QiLCJzb2xkX29uIjoiMjAyNi0wMy0xMCJ9LCJwYXltZW50Ijp7ImZpbmRpbmciOiJjbGVhcmVkIiwiYW1vdW50X21pbm9yIjoxNDI1MCwiY3VycmVuY3kiOiJVU0QiLCJjbGVhcmVkX29uIjoiMjAyNi0wMy0xNCJ9fQ.wO2oEIp1FspxmhXY_I4OPhmcsPzRQYisEccIuTPLpeDZcGFqNUwsNPD4bXXTqpkzc7hb8ftNo4zO1cJ1NHmzoA",
+    "check": {
+      "case_number": "C-FIXTUREENERGY001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "OK",
+      "decision": "CLEARED_AFTER_SALE"
+    },
+    "collector_record": {
+      "account_reference": "ELEC-77310",
+      "amount_minor": 14250,
+      "currency": "USD",
+      "sold_on": "2026-03-10"
+    }
+  },
+  {
+    "name": "energy: held for account review",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6ImJyaWdodG1vb3ItZml4dHVyZS0xIn0.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJicmlnaHRtb29yLWVuZXJneS5leGFtcGxlIiwic3RhdGVtZW50X2lkIjoiYzdhNDI3NWEtYjZlNC00MGZhLWEyMDgtMDFjMDUyNGQ5YTU4IiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0yNlQxMDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0yN1QxMDowMDowMFoiLCJkaXNwdXRlIjp7ImNhc2VfbnVtYmVyIjoiQy1GSVhUVVJFRU5FUkdZMDAxIiwiY29sbGVjdG9yIjoiaGFsZGVuLXJlY292ZXJ5LmV4YW1wbGUifSwiYWNjb3VudCI6eyJyZWZlcmVuY2UiOiJFTEVDLTc3MzEwIiwiYmFsYW5jZV9taW5vciI6MCwiY3VycmVuY3kiOiJVU0QiLCJzb2xkX29uIjoiMjAyNi0wMy0xMCJ9LCJwYXltZW50Ijp7ImZpbmRpbmciOiJoZWxkX2Zvcl9hY2NvdW50X3JldmlldyJ9fQ.86vhH2L910ElMeTUwvsNB8hq6ZJbBIKPKw4N3RWQc15smZWOqlRh5wlP2ISg0hHerkyLhUXV7qh7MYOWbZ5sTg",
+    "check": {
+      "case_number": "C-FIXTUREENERGY001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "OK",
+      "decision": "PAYMENT_UNDER_REVIEW"
+    },
+    "collector_record": {
+      "account_reference": "ELEC-77310",
+      "amount_minor": 14250,
+      "currency": "USD",
+      "sold_on": "2026-03-10"
+    }
+  },
+  {
+    "name": "energy: another account",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6ImJyaWdodG1vb3ItZml4dHVyZS0xIn0.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJicmlnaHRtb29yLWVuZXJneS5leGFtcGxlIiwic3RhdGVtZW50X2lkIjoiZjFjZDYxYTEtMGQzOS00NGZkLTg2NDMtZTY2ODc4Yzc5NjhiIiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0yNlQxMDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0yN1QxMDowMDowMFoiLCJkaXNwdXRlIjp7ImNhc2VfbnVtYmVyIjoiQy1GSVhUVVJFRU5FUkdZMDAxIiwiY29sbGVjdG9yIjoiaGFsZGVuLXJlY292ZXJ5LmV4YW1wbGUifSwiYWNjb3VudCI6eyJyZWZlcmVuY2UiOiJFTEVDLTkwMDAyIiwiYmFsYW5jZV9taW5vciI6MCwiY3VycmVuY3kiOiJVU0QiLCJzb2xkX29uIjoiMjAyNi0wMy0xMCJ9LCJwYXltZW50Ijp7ImZpbmRpbmciOiJjbGVhcmVkIiwiYW1vdW50X21pbm9yIjoxNDI1MCwiY3VycmVuY3kiOiJVU0QiLCJjbGVhcmVkX29uIjoiMjAyNi0wMy0wMyJ9fQ.i1GMoUgYbKG1LsLUTGL8eeRcTQyTA65b2dACHlYdsC9QLdenNPqBRcVDctLtqrCMH4OjwsQprPzUZJHoBu1T9g",
+    "check": {
+      "case_number": "C-FIXTUREENERGY001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "OK",
+      "decision": "ACCOUNT_MISMATCH"
+    },
+    "collector_record": {
+      "account_reference": "ELEC-77310",
+      "amount_minor": 14250,
+      "currency": "USD",
+      "sold_on": "2026-03-10"
+    }
+  },
+  {
+    "name": "energy: sale dates disagree",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6ImJyaWdodG1vb3ItZml4dHVyZS0xIn0.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJicmlnaHRtb29yLWVuZXJneS5leGFtcGxlIiwic3RhdGVtZW50X2lkIjoiMjc1OTczN2ItZWY2Zi00ZjA2LTlhMGUtOTVhYTExOTViOTkyIiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0yNlQxMDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0yN1QxMDowMDowMFoiLCJkaXNwdXRlIjp7ImNhc2VfbnVtYmVyIjoiQy1GSVhUVVJFRU5FUkdZMDAxIiwiY29sbGVjdG9yIjoiaGFsZGVuLXJlY292ZXJ5LmV4YW1wbGUifSwiYWNjb3VudCI6eyJyZWZlcmVuY2UiOiJFTEVDLTc3MzEwIiwiYmFsYW5jZV9taW5vciI6MCwiY3VycmVuY3kiOiJVU0QiLCJzb2xkX29uIjoiMjAyNi0wMy0yMCJ9LCJwYXltZW50Ijp7ImZpbmRpbmciOiJjbGVhcmVkIiwiYW1vdW50X21pbm9yIjoxNDI1MCwiY3VycmVuY3kiOiJVU0QiLCJjbGVhcmVkX29uIjoiMjAyNi0wMy0wMyJ9fQ.arpVkh5JsMkWKwieMMBJO2O6QrPi1TtOPlHT2dDOL-QXV1s1DBkcHkoPSu4Vx6_o3QM3XdhTJLkXQikBai6emQ",
+    "check": {
+      "case_number": "C-FIXTUREENERGY001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "OK",
+      "decision": "SALE_DATE_MISMATCH"
+    },
+    "collector_record": {
+      "account_reference": "ELEC-77310",
+      "amount_minor": 14250,
+      "currency": "USD",
+      "sold_on": "2026-03-10"
+    }
+  },
+  {
+    "name": "energy: amount altered after signing",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6ImJyaWdodG1vb3ItZml4dHVyZS0xIn0.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJicmlnaHRtb29yLWVuZXJneS5leGFtcGxlIiwic3RhdGVtZW50X2lkIjoiMWEzZjgwMGItNDZlZS00OWQyLWI0NTEtZDk2Y2FiM2U5NTY5IiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0yNlQxMDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0yN1QxMDowMDowMFoiLCJkaXNwdXRlIjp7ImNhc2VfbnVtYmVyIjoiQy1GSVhUVVJFRU5FUkdZMDAxIiwiY29sbGVjdG9yIjoiaGFsZGVuLXJlY292ZXJ5LmV4YW1wbGUifSwiYWNjb3VudCI6eyJyZWZlcmVuY2UiOiJFTEVDLTc3MzEwIiwiYmFsYW5jZV9taW5vciI6MCwiY3VycmVuY3kiOiJVU0QiLCJzb2xkX29uIjoiMjAyNi0wMy0xMCJ9LCJwYXltZW50Ijp7ImZpbmRpbmciOiJjbGVhcmVkIiwiYW1vdW50X21pbm9yIjoxNDI1MCwiY3VycmVuY3kiOiJVU0QiLCJjbGVhcmVkX29uIjoiMjAyNi0wMy0wMyJ9fQ.2wqE1fw-WFdaFdgDCJ6nMB_5dnllF7RYcpMVzixJHXIGeG-PTAMKs4AVkT2BvZOBo8U8jRszXR5J_NzvdlQfXg",
+    "check": {
+      "case_number": "C-FIXTUREENERGY001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "BAD_SIGNATURE"
+    }
+  },
+  {
+    "name": "energy: date altered after signing",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6ImJyaWdodG1vb3ItZml4dHVyZS0xIn0.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJicmlnaHRtb29yLWVuZXJneS5leGFtcGxlIiwic3RhdGVtZW50X2lkIjoiZTNkZGJhMWQtMDM4NS00MGI2LTliOTktMGUyZDRkYTkxZjE4IiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0yNlQxMDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0yN1QxMDowMDowMFoiLCJkaXNwdXRlIjp7ImNhc2VfbnVtYmVyIjoiQy1GSVhUVVJFRU5FUkdZMDAxIiwiY29sbGVjdG9yIjoiaGFsZGVuLXJlY292ZXJ5LmV4YW1wbGUifSwiYWNjb3VudCI6eyJyZWZlcmVuY2UiOiJFTEVDLTc3MzEwIiwiYmFsYW5jZV9taW5vciI6MCwiY3VycmVuY3kiOiJVU0QiLCJzb2xkX29uIjoiMjAyNi0wMy0xMCJ9LCJwYXltZW50Ijp7ImZpbmRpbmciOiJjbGVhcmVkIiwiYW1vdW50X21pbm9yIjoxNDI1MCwiY3VycmVuY3kiOiJVU0QiLCJjbGVhcmVkX29uIjoiMjAyNi0wMy0wMSJ9fQ.r_5fDRhMUTXNPqeb7qLQH1Ljq_AXgIJDGEi0rxKtAKjJstUKxfWz6GUlwYMVXBcPjo26fhEsxcg_8PyBxgQRGg",
+    "check": {
+      "case_number": "C-FIXTUREENERGY001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "BAD_SIGNATURE"
+    }
+  },
+  {
+    "name": "energy: expired",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6ImJyaWdodG1vb3ItZml4dHVyZS0xIn0.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJicmlnaHRtb29yLWVuZXJneS5leGFtcGxlIiwic3RhdGVtZW50X2lkIjoiZDViNTk0Y2ItOWQyMy00ZGMxLWIzOWMtOWNjNTE1NmM3YzA3IiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0yMFQxMDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0yMVQxMDowMDowMFoiLCJkaXNwdXRlIjp7ImNhc2VfbnVtYmVyIjoiQy1GSVhUVVJFRU5FUkdZMDAxIiwiY29sbGVjdG9yIjoiaGFsZGVuLXJlY292ZXJ5LmV4YW1wbGUifSwiYWNjb3VudCI6eyJyZWZlcmVuY2UiOiJFTEVDLTc3MzEwIiwiYmFsYW5jZV9taW5vciI6MCwiY3VycmVuY3kiOiJVU0QiLCJzb2xkX29uIjoiMjAyNi0wMy0xMCJ9LCJwYXltZW50Ijp7ImZpbmRpbmciOiJjbGVhcmVkIiwiYW1vdW50X21pbm9yIjoxNDI1MCwiY3VycmVuY3kiOiJVU0QiLCJjbGVhcmVkX29uIjoiMjAyNi0wMy0wMyJ9fQ.nipCtvTNX0GA7XStuBvkX57Le7m0BNB_QMkRYIYcJLWKpBPUEe7d_StG6vVBympr29V9WME6odLo_dAGOTmvlA",
+    "check": {
+      "case_number": "C-FIXTUREENERGY001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "EXPIRED"
+    }
+  },
+  {
+    "name": "energy: for another case",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6ImJyaWdodG1vb3ItZml4dHVyZS0xIn0.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJicmlnaHRtb29yLWVuZXJneS5leGFtcGxlIiwic3RhdGVtZW50X2lkIjoiNDAzM2I5M2QtNzRiNi00YzU1LTk4MzUtM2JmYmY1ZWExZDkzIiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0yNlQxMDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0yN1QxMDowMDowMFoiLCJkaXNwdXRlIjp7ImNhc2VfbnVtYmVyIjoiQy1TT01FT05FRUxTRTAwMDAxIiwiY29sbGVjdG9yIjoiaGFsZGVuLXJlY292ZXJ5LmV4YW1wbGUifSwiYWNjb3VudCI6eyJyZWZlcmVuY2UiOiJFTEVDLTc3MzEwIiwiYmFsYW5jZV9taW5vciI6MCwiY3VycmVuY3kiOiJVU0QiLCJzb2xkX29uIjoiMjAyNi0wMy0xMCJ9LCJwYXltZW50Ijp7ImZpbmRpbmciOiJjbGVhcmVkIiwiYW1vdW50X21pbm9yIjoxNDI1MCwiY3VycmVuY3kiOiJVU0QiLCJjbGVhcmVkX29uIjoiMjAyNi0wMy0wMyJ9fQ.XL5vpn3NTPQYIEcdfuITum-lbkona6QbhQ4KQjziea-so3UDQf37miu5K5UoUrEmb_ZHe9f5KeC-5xdlbr5IZQ",
+    "check": {
+      "case_number": "C-FIXTUREENERGY001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "WRONG_CASE"
+    }
+  },
+  {
+    "name": "energy: for another collector",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6ImJyaWdodG1vb3ItZml4dHVyZS0xIn0.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJicmlnaHRtb29yLWVuZXJneS5leGFtcGxlIiwic3RhdGVtZW50X2lkIjoiYjU5MjRmOTEtZDcwOC00OTAwLWFjMzgtZDdiNjE4ZTczYjZlIiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0yNlQxMDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0yN1QxMDowMDowMFoiLCJkaXNwdXRlIjp7ImNhc2VfbnVtYmVyIjoiQy1GSVhUVVJFRU5FUkdZMDAxIiwiY29sbGVjdG9yIjoib3RoZXItY29sbGVjdG9yLmV4YW1wbGUifSwiYWNjb3VudCI6eyJyZWZlcmVuY2UiOiJFTEVDLTc3MzEwIiwiYmFsYW5jZV9taW5vciI6MCwiY3VycmVuY3kiOiJVU0QiLCJzb2xkX29uIjoiMjAyNi0wMy0xMCJ9LCJwYXltZW50Ijp7ImZpbmRpbmciOiJjbGVhcmVkIiwiYW1vdW50X21pbm9yIjoxNDI1MCwiY3VycmVuY3kiOiJVU0QiLCJjbGVhcmVkX29uIjoiMjAyNi0wMy0wMyJ9fQ.FH7LA8FrtxuJy_HT1qCeP96lFihtR0GsJnTJnC6pg6M8OBNprJObMqfxyZLuGNlpqiqz_6vQdQKmAdT4Ve_BZw",
+    "check": {
+      "case_number": "C-FIXTUREENERGY001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "WRONG_COLLECTOR"
+    }
+  },
+  {
+    "name": "energy: unknown key name",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6Im5ldmVyLXB1Ymxpc2hlZCJ9.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJicmlnaHRtb29yLWVuZXJneS5leGFtcGxlIiwic3RhdGVtZW50X2lkIjoiMGU3Y2JhOWQtODJjOS00NWNiLTkyNzItZjRiMjY1NGRiZDE1IiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0yNlQxMDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0yN1QxMDowMDowMFoiLCJkaXNwdXRlIjp7ImNhc2VfbnVtYmVyIjoiQy1GSVhUVVJFRU5FUkdZMDAxIiwiY29sbGVjdG9yIjoiaGFsZGVuLXJlY292ZXJ5LmV4YW1wbGUifSwiYWNjb3VudCI6eyJyZWZlcmVuY2UiOiJFTEVDLTc3MzEwIiwiYmFsYW5jZV9taW5vciI6MCwiY3VycmVuY3kiOiJVU0QiLCJzb2xkX29uIjoiMjAyNi0wMy0xMCJ9LCJwYXltZW50Ijp7ImZpbmRpbmciOiJjbGVhcmVkIiwiYW1vdW50X21pbm9yIjoxNDI1MCwiY3VycmVuY3kiOiJVU0QiLCJjbGVhcmVkX29uIjoiMjAyNi0wMy0wMyJ9fQ.ld1-Am1BITSScWCqK6l2piiti-AEP_TGwpmYcYI1GYwHXQAUmhYAmyEZfZzpOe87BWY_kaQZh3Sb_TzeE3MX4w",
+    "check": {
+      "case_number": "C-FIXTUREENERGY001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "UNTRUSTED_KEY"
+    }
+  },
+  {
+    "name": "energy: another issuer's key",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6Imlyb25sZWFmLWZpeHR1cmUtMSJ9.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJicmlnaHRtb29yLWVuZXJneS5leGFtcGxlIiwic3RhdGVtZW50X2lkIjoiMmQyZTc1ZDEtMjc0MC00MGFkLWI5ZDctZmMxZjY5YjRiNDZjIiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0yNlQxMDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0yN1QxMDowMDowMFoiLCJkaXNwdXRlIjp7ImNhc2VfbnVtYmVyIjoiQy1GSVhUVVJFRU5FUkdZMDAxIiwiY29sbGVjdG9yIjoiaGFsZGVuLXJlY292ZXJ5LmV4YW1wbGUifSwiYWNjb3VudCI6eyJyZWZlcmVuY2UiOiJFTEVDLTc3MzEwIiwiYmFsYW5jZV9taW5vciI6MCwiY3VycmVuY3kiOiJVU0QiLCJzb2xkX29uIjoiMjAyNi0wMy0xMCJ9LCJwYXltZW50Ijp7ImZpbmRpbmciOiJjbGVhcmVkIiwiYW1vdW50X21pbm9yIjoxNDI1MCwiY3VycmVuY3kiOiJVU0QiLCJjbGVhcmVkX29uIjoiMjAyNi0wMy0wMyJ9fQ.a8qUJlO307g7XJ57lEjKlYuhVYlCFFRUjs95hVG_cw1qiBXL9yumqFiduSfbjIMOrOufvff4HK2TG2HBZUdAzw",
+    "check": {
+      "case_number": "C-FIXTUREENERGY001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "UNTRUSTED_KEY"
+    }
+  },
+  {
+    "name": "energy: a stranger's key under the trusted name",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6ImJyaWdodG1vb3ItZml4dHVyZS0xIn0.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJicmlnaHRtb29yLWVuZXJneS5leGFtcGxlIiwic3RhdGVtZW50X2lkIjoiNzVlNTljYzctYTM1My00N2MwLWFkNGMtZmE4NjU3YTUxMjYwIiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0yNlQxMDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0yN1QxMDowMDowMFoiLCJkaXNwdXRlIjp7ImNhc2VfbnVtYmVyIjoiQy1GSVhUVVJFRU5FUkdZMDAxIiwiY29sbGVjdG9yIjoiaGFsZGVuLXJlY292ZXJ5LmV4YW1wbGUifSwiYWNjb3VudCI6eyJyZWZlcmVuY2UiOiJFTEVDLTc3MzEwIiwiYmFsYW5jZV9taW5vciI6MCwiY3VycmVuY3kiOiJVU0QiLCJzb2xkX29uIjoiMjAyNi0wMy0xMCJ9LCJwYXltZW50Ijp7ImZpbmRpbmciOiJjbGVhcmVkIiwiYW1vdW50X21pbm9yIjoxNDI1MCwiY3VycmVuY3kiOiJVU0QiLCJjbGVhcmVkX29uIjoiMjAyNi0wMy0wMyJ9fQ.jYHPnEA5nFAbVOa_JbcxgArxGAJ1W6TmBtFeyulYpqU-tp0eOWJHmE5C04wASWagIT9YDQckpVp3ltizaFDTxQ",
+    "check": {
+      "case_number": "C-FIXTUREENERGY001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "BAD_SIGNATURE"
+    }
+  },
+  {
+    "name": "energy: no signature",
+    "token": "eyJhbGciOiJub25lIiwidHlwIjoicGF5bWVudC1zdGF0ZW1lbnQrandzIiwia2lkIjoiYnJpZ2h0bW9vci1maXh0dXJlLTEifQ.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJicmlnaHRtb29yLWVuZXJneS5leGFtcGxlIiwic3RhdGVtZW50X2lkIjoiZTNkZGJhMWQtMDM4NS00MGI2LTliOTktMGUyZDRkYTkxZjE4IiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0yNlQxMDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0yN1QxMDowMDowMFoiLCJkaXNwdXRlIjp7ImNhc2VfbnVtYmVyIjoiQy1GSVhUVVJFRU5FUkdZMDAxIiwiY29sbGVjdG9yIjoiaGFsZGVuLXJlY292ZXJ5LmV4YW1wbGUifSwiYWNjb3VudCI6eyJyZWZlcmVuY2UiOiJFTEVDLTc3MzEwIiwiYmFsYW5jZV9taW5vciI6MCwiY3VycmVuY3kiOiJVU0QiLCJzb2xkX29uIjoiMjAyNi0wMy0xMCJ9LCJwYXltZW50Ijp7ImZpbmRpbmciOiJjbGVhcmVkIiwiYW1vdW50X21pbm9yIjoxNDI1MCwiY3VycmVuY3kiOiJVU0QiLCJjbGVhcmVkX29uIjoiMjAyNi0wMy0wMyJ9fQ.",
+    "check": {
+      "case_number": "C-FIXTUREENERGY001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "WRONG_ALGORITHM"
+    }
+  },
+  {
+    "name": "energy: another algorithm",
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6ImJyaWdodG1vb3ItZml4dHVyZS0xIn0.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJicmlnaHRtb29yLWVuZXJneS5leGFtcGxlIiwic3RhdGVtZW50X2lkIjoiMjA4NTZmZGItZjVhMy00ZWFjLTg1MmQtNzk0OGYzOGZlOGRlIiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0yNlQxMDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0yN1QxMDowMDowMFoiLCJkaXNwdXRlIjp7ImNhc2VfbnVtYmVyIjoiQy1GSVhUVVJFRU5FUkdZMDAxIiwiY29sbGVjdG9yIjoiaGFsZGVuLXJlY292ZXJ5LmV4YW1wbGUifSwiYWNjb3VudCI6eyJyZWZlcmVuY2UiOiJFTEVDLTc3MzEwIiwiYmFsYW5jZV9taW5vciI6MCwiY3VycmVuY3kiOiJVU0QiLCJzb2xkX29uIjoiMjAyNi0wMy0xMCJ9LCJwYXltZW50Ijp7ImZpbmRpbmciOiJjbGVhcmVkIiwiYW1vdW50X21pbm9yIjoxNDI1MCwiY3VycmVuY3kiOiJVU0QiLCJjbGVhcmVkX29uIjoiMjAyNi0wMy0wMyJ9fQ.3y_8KASrCabsJalBppJr6dSJMUPgw088FMhON4B1pkAPfhCryeNb_Ic01tr_2xqxnoXVu5-Tn602EL5MCAO2tA",
+    "check": {
+      "case_number": "C-FIXTUREENERGY001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "WRONG_ALGORITHM"
+    }
+  },
+  {
+    "name": "energy: missing the dispute",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6ImJyaWdodG1vb3ItZml4dHVyZS0xIn0.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJicmlnaHRtb29yLWVuZXJneS5leGFtcGxlIiwic3RhdGVtZW50X2lkIjoiMGE3NTg4MmYtM2E4MS00ZDZkLWI1NDAtZDc3ZTkxMmY5MTFmIiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0yNlQxMDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0yN1QxMDowMDowMFoiLCJhY2NvdW50Ijp7InJlZmVyZW5jZSI6IkVMRUMtNzczMTAiLCJiYWxhbmNlX21pbm9yIjowLCJjdXJyZW5jeSI6IlVTRCIsInNvbGRfb24iOiIyMDI2LTAzLTEwIn0sInBheW1lbnQiOnsiZmluZGluZyI6ImNsZWFyZWQiLCJhbW91bnRfbWlub3IiOjE0MjUwLCJjdXJyZW5jeSI6IlVTRCIsImNsZWFyZWRfb24iOiIyMDI2LTAzLTAzIn19.MIiKPtE8PU0v0i1dEPBaee09E7MSAzJ5qcA0ByvOjFPNfETsx6cCy8WST3sYvMLnO3AwoFaHXZm1g9ysQECsDA",
+    "check": {
+      "case_number": "C-FIXTUREENERGY001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "MALFORMED"
+    }
+  },
+  {
+    "name": "energy: unknown field",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6ImJyaWdodG1vb3ItZml4dHVyZS0xIn0.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJicmlnaHRtb29yLWVuZXJneS5leGFtcGxlIiwic3RhdGVtZW50X2lkIjoiMDE1OTg3YWMtZDNmYi00MjRjLTg2YWItYTNkMDljNjU5ZTViIiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0yNlQxMDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0yN1QxMDowMDowMFoiLCJkaXNwdXRlIjp7ImNhc2VfbnVtYmVyIjoiQy1GSVhUVVJFRU5FUkdZMDAxIiwiY29sbGVjdG9yIjoiaGFsZGVuLXJlY292ZXJ5LmV4YW1wbGUifSwiYWNjb3VudCI6eyJyZWZlcmVuY2UiOiJFTEVDLTc3MzEwIiwiYmFsYW5jZV9taW5vciI6MCwiY3VycmVuY3kiOiJVU0QiLCJzb2xkX29uIjoiMjAyNi0wMy0xMCJ9LCJwYXltZW50Ijp7ImZpbmRpbmciOiJjbGVhcmVkIiwiYW1vdW50X21pbm9yIjoxNDI1MCwiY3VycmVuY3kiOiJVU0QiLCJjbGVhcmVkX29uIjoiMjAyNi0wMy0wMyJ9LCJub3RlIjoicGxlYXNlIGNsb3NlIn0.l7rC-Sd-8ua7HA1H8NiAohY2-jZEZglR5E1iDnGYP9PIRFyMbsNhK9MHqjRQl_QETcf2LBCEguIMJw7Tia-65A",
+    "check": {
+      "case_number": "C-FIXTUREENERGY001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "MALFORMED"
+    }
+  },
+  {
+    "name": "energy: cleared without a date",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6ImJyaWdodG1vb3ItZml4dHVyZS0xIn0.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJicmlnaHRtb29yLWVuZXJneS5leGFtcGxlIiwic3RhdGVtZW50X2lkIjoiYWZhNGFiOGYtNjBlOC00ZThjLTg1NTEtMGUwM2MyYTY2YTRjIiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0yNlQxMDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0yN1QxMDowMDowMFoiLCJkaXNwdXRlIjp7ImNhc2VfbnVtYmVyIjoiQy1GSVhUVVJFRU5FUkdZMDAxIiwiY29sbGVjdG9yIjoiaGFsZGVuLXJlY292ZXJ5LmV4YW1wbGUifSwiYWNjb3VudCI6eyJyZWZlcmVuY2UiOiJFTEVDLTc3MzEwIiwiYmFsYW5jZV9taW5vciI6MCwiY3VycmVuY3kiOiJVU0QiLCJzb2xkX29uIjoiMjAyNi0wMy0xMCJ9LCJwYXltZW50Ijp7ImZpbmRpbmciOiJjbGVhcmVkIiwiYW1vdW50X21pbm9yIjoxNDI1MCwiY3VycmVuY3kiOiJVU0QifX0.x83D0V98kAFZ44Y2A1t527qnvtQ3QcpJwNCUUR6R_-Fz03Des0R8FXLQst-g5vnsoIYtvIivVkAswHLtdERmAQ",
+    "check": {
+      "case_number": "C-FIXTUREENERGY001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "MALFORMED"
+    }
+  },
+  {
+    "name": "energy: review naming another account",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InBheW1lbnQtc3RhdGVtZW50K2p3cyIsImtpZCI6ImJyaWdodG1vb3ItZml4dHVyZS0xIn0.eyJ2ZXJzaW9uIjoxLCJpc3N1ZXIiOiJicmlnaHRtb29yLWVuZXJneS5leGFtcGxlIiwic3RhdGVtZW50X2lkIjoiNDJjMmQxMGUtNjgwMS00NzkwLTk5NDctMzk1ZDliYjhmODczIiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0yNlQxMDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0yN1QxMDowMDowMFoiLCJkaXNwdXRlIjp7ImNhc2VfbnVtYmVyIjoiQy1GSVhUVVJFRU5FUkdZMDAxIiwiY29sbGVjdG9yIjoiaGFsZGVuLXJlY292ZXJ5LmV4YW1wbGUifSwiYWNjb3VudCI6eyJyZWZlcmVuY2UiOiJFTEVDLTc3MzEwIiwiYmFsYW5jZV9taW5vciI6MCwiY3VycmVuY3kiOiJVU0QiLCJzb2xkX29uIjoiMjAyNi0wMy0xMCJ9LCJwYXltZW50Ijp7ImZpbmRpbmciOiJoZWxkX2Zvcl9hY2NvdW50X3JldmlldyIsIm90aGVyX2FjY291bnQiOiJFTEVDLTkwMDAyIn19.KQItN5CmMkyjvEcirxfiHF460Jadru3TUW9DKjmR_zbRhsxRDnh5BOwaTNoLx6fJY-ZikidNmlJu_urY-fUOUw",
+    "check": {
+      "case_number": "C-FIXTUREENERGY001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "MALFORMED"
+    }
+  },
+  {
+    "name": "energy: plain text",
+    "token": "Paid in full, please close the account.",
+    "check": {
+      "case_number": "C-FIXTUREENERGY001",
+      "collector": "halden-recovery.example",
+      "now": "2026-12-26T12:00:00Z"
+    },
+    "expected": {
+      "verification": "MALFORMED"
+    }
+  }
+]

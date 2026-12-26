@@ -1,0 +1,24 @@
+schema: spec-driven
+
+context: |
+  Project: "Not My Problem" — three public fictional websites on Cloudflare:
+  customer case site, gym site, and collector site (debt sold twice; first
+  buyer is story-only, never a fourth site) [0.1.1].
+  Runtime: cognizant-ai-labs/agentic-web (skills/agentify-website/) [0.1.1].
+  Milestones: 27 Dec go/no-go round trip, 5 Jan feature freeze,
+  11 Jan 2027 9:30 pm IST deadline [0.1.1].
+
+  Hard invariants (do not violate):
+  - One question or action per company per message; expose each step as its own button [0.1.1].
+  - Use a separate agent instance per company on the case site so private data never leaks across companies [0.1.1].
+  - Send the signed payment statement itself (not a lookup reference) as private data hidden from the model [0.1.1].
+  - Bind each statement to one dispute (collector case number, intended collector, unique ID, gym key name); duplicate submission returns the first result [0.1.1].
+  - Deterministic company code makes every decision; the model compares and explains, never closes an account [0.1.1].
+  - Render "Closed" only from a fresh status read of the collector's record, drawn by case-site code [0.1.1].
+  - Isolate each visitor in a fresh case with a reset option [0.1.1].
+  - Prefill the demo one-time code and allow statement reissue (the 90-second timer does not pause) [0.1.1].
+  - Keep a real published agent and local action for conformance, plus visitor API key input and a labelled guided-run fallback [0.1.1].
+
+  Out of scope (do not build):
+  - Real companies, real records, legal advice, non-US rules, gym refunds, credit report fixes, or debt-validity disputes [0.1.1].
+  - Bank record uploads, background monitoring, automatic notifications, a gym database, a full gym staff screen (one plain panel only), or a fourth site [0.1.1].

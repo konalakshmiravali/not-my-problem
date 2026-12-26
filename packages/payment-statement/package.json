@@ -1,0 +1,15 @@
+{
+  "name": "@not-my-problem/payment-statement",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "description": "A signed payment statement one company can issue and another can check without contacting the issuer.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./sign": "./src/sign.js",
+    "./schema.json": "./schema/payment-statement.schema.json",
+    "./fixtures.json": "./fixtures/fixtures.json",
+    "./trusted-issuers.json": "./fixtures/trusted-issuers.json"
+  },
+  "dependencies": { "@cfworker/json-schema": "^4.1.1" }
+}

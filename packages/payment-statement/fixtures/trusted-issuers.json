@@ -1,0 +1,18 @@
+{
+  "ironleaf-gym.example": {
+    "ironleaf-fixture-1": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "7mv3PAfXOQC5ohunD8XKNTYc2OeeEbGam3ANDVvwVtc",
+      "y": "A8Rn--sFk-wrRdX-GOcmGyr1GiDS-Sf3EuK4i4Uoqc0"
+    }
+  },
+  "brightmoor-energy.example": {
+    "brightmoor-fixture-1": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "ozV7mIveKoDTjBiTUGKXV4tYSDfnB5YjvxNAoKdXW54",
+      "y": "nKfUHXMUDzZ2P5z3TIHbUrLupB7Usz-nA1O2zngHiIE"
+    }
+  }
+}
