@@ -178,7 +178,7 @@ describe("gym", () => {
     expect(panel).toContain("Do accounts GYM-1008 and GYM-1018 belong to the same member?");
     const response = await (await askGym("C-1", "different-account")).json();
     const keys = await (await get(gymSite, "/.well-known/payment-statement-keys.json")).json();
-    expect(JSON.stringify([response, payloadOf(response.statement), keys])).not.toContain("1018");
+    expect(JSON.stringify([response, payloadOf(response.statement), keys])).not.toMatch(/GYM\W{0,3}1018/i);
     expect(keys).toEqual({ issuer: GYM.id, keys: { [env.GYM_KEY_NAME]: env.GYM_PUBLIC_KEY } });
   });
 });

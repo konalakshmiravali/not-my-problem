@@ -85,7 +85,8 @@ describe("round trip", () => {
     expect(payload).toContain("held_for_account_review");
     const texts = [payload, await visitor.page.content(), ...visitor.requests.map((one) => one.url + one.body), ...await Promise.all(visitor.responses.map((one) => one.text))];
     expect(texts.length).toBeGreaterThan(50);
-    expect(texts.filter((text) => text.includes("1018"))).toEqual([]);
+    // The whole number, because random IDs contain "1018" by chance.
+    expect(texts.filter((text) => /GYM\W{0,3}1018/i.test(text))).toEqual([]);
     // It is on the staff panel.
     await visitor.page.goto(`${origins.gym}/staff`);
     expect(await visitor.text("main")).toContain("Do accounts GYM-1008 and GYM-1018 belong to the same member?");

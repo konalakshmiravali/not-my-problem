@@ -25,8 +25,9 @@ flowchart LR
     end
     assistant -->|"1. When did it clear?"| gymAgent
     gymAgent -->|"2. Maya confirms"| gymServer
-    assistant -->|"3. Here is the proof"| collectorAgent
-    collectorAgent -->|"4. Maya approves"| collectorServer
+    gymServer -.->|"3. Signed statement"| assistant
+    assistant -->|"4. Here is the proof"| collectorAgent
+    collectorAgent -->|"5. Maya approves"| collectorServer
 ```
 
 - **Each company publishes its own agent** on its own web address. The page loads those agents and runs them in the visitor's browser. No company has to connect to another in advance.
