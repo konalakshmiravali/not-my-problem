@@ -85,6 +85,28 @@ const press = async (page, selector, moment) => {
   await page.locator(selector).last().click({ noWaitAfter: true });
 };
 
+// "Too many requests" means that no model ran, so the same request is sent again after the
+// wait the provider asks for. The answer is passed on as it came. Behind a proxy, run this
+// script with NODE_USE_ENV_PROXY=1.
+const patiently = async (route) => {
+  const request = route.request();
+  const { authorization, "content-type": type } = request.headers();
+  try {
+    for (let tries = 1; ; tries += 1) {
+      const response = await fetch(request.url(), { method: request.method(), headers: { authorization, "content-type": type }, body: request.postData(), signal: AbortSignal.timeout(45_000) });
+      const body = await response.text();
+      if (response.status !== 429 || tries === 3) {
+        return await route.fulfill({ status: response.status, headers: { "access-control-allow-origin": "*", "content-type": response.headers.get("content-type") }, body });
+      }
+      log.refused = (log.refused || 0) + 1;
+      await sleep(Math.min(Number(response.headers.get("retry-after")) || 5, 40) * 1000);
+    }
+  } catch (error) {
+    broken ||= `A model request did not finish: ${error.message.split("\n")[0]}`;
+    await route.abort().catch(() => {});
+  }
+};
+
 const profile = await mkdtemp(path.join(tmpdir(), "nmp-video-"));
 let context;
 try {
@@ -109,7 +131,7 @@ try {
       if (!route.request().url().endsWith("/chat/completions")) return take === "real" ? route.continue() : standIn(take, route);
       if (broken || requests >= MOST_REQUESTS) return route.abort();
       requests += 1;
-      return take === "real" ? route.continue() : standIn(take, route);
+      return take === "real" ? patiently(route) : standIn(take, route);
     });
     context.on("response", (response) => { if (response.url().endsWith("/chat/completions") && response.status() >= 400) broken = `A model request failed with ${response.status()}.`; });
     context.on("requestfailed", (request) => { if (request.url().endsWith("/chat/completions")) broken ||= "A model request did not finish."; });

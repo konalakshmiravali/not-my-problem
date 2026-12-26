@@ -79,7 +79,8 @@ The audio comes first and sets the clock, so the pictures always follow the word
 - Only loading waits are cut. What a company or the agent says is never sped up or changed.
 - A video with a computer voice says "DRAFT VOICE" on the picture and in the file name. One without the real model says "REHEARSAL". Neither can be submitted by mistake.
 - The final take needs a real model, because the scripted one shows a "MOCK LLM" label. The key is added before recording starts, and never appears.
-- **Rehearse for free first.** `NMP_TAKE=normal`, `long`, `short` or `fail` plays the whole case on the live sites with a stand-in for the AI provider, so no request leaves the browser. `NMP_TAKE=real` is needed for a paid take. That take stops at the first request that fails, and never makes more than 40.
+- **Rehearse for free first.** `NMP_TAKE=normal`, `long`, `short` or `fail` plays the whole case on the live sites with a stand-in for the AI provider, so no request leaves the browser. `NMP_TAKE=real` is needed for a paid take. That take stops at the first request that fails, and never makes more than 40. A request refused as "too many" runs no model, so it is sent again after a wait. Behind a proxy, add `NODE_USE_ENV_PROXY=1`.
+- **The final take is done.** Recorded on 26 December 2026 on the live sites, in one take: 24 requests, all answered by the real model, ending in Closed. The file is with the author, not in the repository.
 - Run nothing else during the real take. Two recordings at once slow this machine down.
 - The recordings and the video are not kept in the repository.
 
